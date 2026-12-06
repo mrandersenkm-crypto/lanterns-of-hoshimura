@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lanterns of Hoshimura</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/*
+VOICE: a quiet, warm storybook; short lines, gentle humour, one beat at a time.
+IDEA: a village festival where every paper lantern carries one hiragana; learning a sound relights its lantern.
+PICTURE: the string of 46 lanterns overhead, dark until you learn them, plus the place name set vertically like a shop sign.
+COLOUR and TYPE: washi white and sumi ink, vermilion lantern paper as the one accent; Shippori Mincho for names, Zen Kaku Gothic for reading, Klee One (a handwritten school hand) for kana you study.
+LAYOUT: one reading column; sign on the left, story log on the right, a single action bar at the bottom.
+*/
+:root{
+  color-scheme:light dark;
+  --paper:light-dark(#fbfaf6,#14120e);
+  --panel:light-dark(#ffffff,#1e1b15);
+  --ink:light-dark(#1d1a16,#efe9dc);
+  --mute:light-dark(#6b6459,#a99f8e);
+  --line:light-dark(#e5dfd3,#36312a);
+  --red:light-dark(#c9361f,#ff6b4a);
+  --red-ink:light-dark(#ffffff,#1a0b06);
+  --red-soft:light-dark(#fbe6df,#3a1c14);
+  --glow:light-dark(#ffcf8a,#ffb35c);
+  --unlit:light-dark(#ebe6db,#2a2620);
+  --pine:light-dark(#2c6a54,#80c7a8);
+  --pine-soft:light-dark(#e2f1ea,#18302a);
+  --f-display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Meiryo",system-ui,sans-serif;
+  --f-kana:"Klee One","Hiragino Maru Gothic ProN","Yu Gothic",serif;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--f-body);overflow-x:clip;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 24px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:14px 6px}
+.brand{font-family:var(--f-display);font-weight:800;font-size:22px;line-height:1.1;margin:0;flex:1 1 220px}
+.brand small{display:block;font-family:var(--f-body);font-weight:400;font-size:13px;color:var(--mute);letter-spacing:.02em}
+.stats{display:flex;align-items:center;gap:12px;font-size:14px;font-variant-numeric:tabular-nums}
+.hearts{color:var(--red);letter-spacing:1px;font-size:15px}
+.hearts .gone{color:var(--line)}
+.nav{display:flex;gap:6px}
+.nav button,.btn{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.nav button:hover,.btn:hover{border-color:var(--red)}
+.nav button:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--red);color:var(--red-ink);border-color:var(--red);font-weight:700}
+.btn.primary:hover{filter:brightness(1.07)}
+
+/* lantern string */
+.string{position:relative;display:flex;flex-wrap:wrap;gap:12px 6px;padding:18px 4px 8px;justify-content:center;
+  background:linear-gradient(var(--mute),var(--mute)) 0 6px/100% 1px no-repeat}
+.lan{position:relative;width:30px;height:38px;border:0;padding:0;border-radius:46%/40%;background:var(--unlit);
+  display:grid;place-items:center;font:600 16px/1 var(--f-kana);color:transparent;transition:background .5s,box-shadow .5s,transform .2s}
+.lan::before{content:"";position:absolute;left:50%;top:-12px;width:1px;height:12px;background:var(--mute)}
+.lan::after{content:"";position:absolute;left:7px;right:7px;bottom:-3px;height:4px;border-radius:2px;background:var(--ink);opacity:.7}
+.lan.lit{color:#1d1a16;background:radial-gradient(circle at 50% 42%,var(--glow) 0 22%,var(--red) 75%);
+  box-shadow:0 0 calc(4px + var(--g,0)*3px) color-mix(in srgb,var(--glow) 70%,transparent)}
+.lan.lit:hover{transform:translateY(-2px) rotate(-3deg)}
+.lan.new{animation:light 1.2s ease-out}
+@keyframes light{0%{transform:scale(.8);filter:brightness(2)}100%{transform:none;filter:none}}
+.compact .lan{width:24px;height:31px;font-size:13px}
+.compact .string{gap:10px 4px}
+.lan.two{font-size:11px;letter-spacing:-1px}
+.glabel{text-align:center;font-size:12px;color:var(--mute);margin-top:4px}
+.kpal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:min(100%,360px);margin:0 auto}
+.kt{min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--paper);font:600 20px/1 var(--f-kana)}
+.kt:hover{border-color:var(--red)}.kt.sm{font-size:15px;background:var(--red-soft)}
+.lit-count{text-align:center;font-size:13px;color:var(--mute);margin:2px 0 10px}
+
+/* stage */
+.stage{display:grid;grid-template-columns:72px minmax(0,1fr);gap:18px;align-items:start}
+.sign{position:sticky;top:12px;writing-mode:vertical-rl;background:var(--red);color:var(--red-ink);border-radius:6px;
+  padding:16px 10px;font-family:var(--f-display);font-weight:800;font-size:30px;letter-spacing:.12em;line-height:1;min-height:180px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 10px 24px -14px var(--red)}
+.sign small{font-family:var(--f-body);font-weight:500;font-size:12px;letter-spacing:.06em}
+.log{display:flex;flex-direction:column;gap:14px;min-height:50vh;padding-bottom:12px}
+.chap{border-bottom:1px solid var(--line);padding-bottom:10px}
+.chap .n{font-size:13px;color:var(--red);font-weight:700}
+.chap h2{font-family:var(--f-display);font-size:clamp(26px,5vw,36px);line-height:1.1;margin:2px 0 0;text-wrap:balance}
+.line{animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.line p{margin:0;max-width:62ch}
+.nar p{color:var(--mute);font-style:italic}
+.say{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:baseline}
+.who{font-family:var(--f-display);font-weight:700;color:var(--red);font-size:15px;white-space:nowrap}
+.who ruby rt{font-family:var(--f-body);font-weight:400;color:var(--mute)}
+.you p{color:var(--pine);font-weight:500}
+.w{border:0;background:var(--red-soft);border-radius:5px;padding:1px 5px;margin:0 1px;font-family:var(--f-kana);font-weight:600;font-size:1.08em;line-height:1.9}
+.w:hover{outline:1px solid var(--red)}
+ruby rt{font-family:var(--f-body);font-size:10.5px;font-weight:500;color:var(--mute);letter-spacing:.02em}
+
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font-family:var(--f-display);font-size:20px;line-height:1.2}
+.eyebrow{font-size:13px;color:var(--mute)}
+.big{font:600 clamp(72px,18vw,120px)/1 var(--f-kana);text-align:center;color:var(--ink)}
+.big.word{font-size:clamp(44px,11vw,68px)}
+.ro{text-align:center;font-size:22px;font-weight:700;color:var(--red)}
+.mn{max-width:52ch;margin:0 auto;text-align:center;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{min-height:52px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-size:17px;text-align:center}
+.opt.jp{font:600 24px/1.2 var(--f-kana)}
+.opt:hover:not(:disabled){border-color:var(--red)}
+.opt.ok{background:var(--pine-soft);border-color:var(--pine);color:var(--pine)}
+.opt.bad{background:var(--red-soft);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.fb{min-height:1.6em;text-align:center;font-weight:500}
+.fb.ok{color:var(--pine)}.fb.bad{color:var(--red)}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.wc{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper);text-align:left;display:flex;flex-direction:column;gap:2px}
+.wc b{font:600 26px/1.2 var(--f-kana)}
+.wc span{font-size:13px;color:var(--mute)}
+.wc .tag{font-size:11px;color:var(--red)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:54px;padding:8px;border-radius:10px}
+.tiles.ans{border:1px dashed var(--line)}
+.tile{min-height:46px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font:600 22px/1 var(--f-kana)}
+.tile:hover{border-color:var(--red)}
+.tile ruby rt{font-size:10px}
+input.typ{font-size:20px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:min(100%,280px);text-align:center}
+.ear{width:96px;height:96px;border-radius:50%;border:2px solid var(--red);background:var(--red-soft);font-size:15px;font-weight:700;color:var(--red);margin:0 auto;display:block}
+
+/* battle */
+.foe{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.wisp{width:64px;height:64px;border-radius:50% 50% 44% 56%/60% 60% 40% 40%;background:radial-gradient(circle at 40% 35%,var(--panel),var(--mute));
+  position:relative;animation:float 3s ease-in-out infinite;box-shadow:0 12px 18px -12px var(--ink)}
+.wisp::after{content:"";position:absolute;left:22px;top:30px;width:20px;height:14px;border-radius:50%;background:var(--ink)}
+.wisp.boss{width:84px;height:84px}.wisp.boss::after{left:28px;top:40px;width:28px;height:18px}
+.wisp.dummy{border-radius:46%/40%;background:radial-gradient(circle at 50% 40%,var(--panel),var(--unlit));animation:none;border:2px solid var(--mute)}
+.wisp.dummy::after{display:none}
+.wisp.hit{animation:hit .35s}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes hit{30%{transform:translateX(-8px) rotate(-8deg);filter:brightness(1.6)}}
+.foe h3{font-size:18px}
+.pips{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.pip{width:12px;height:12px;border-radius:50%;background:var(--ink);opacity:.85;transition:opacity .3s,transform .3s}
+.pip.off{opacity:.12;transform:scale(.7)}
+.bstat{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.qtext{text-align:center;color:var(--mute);margin:0}
+
+/* bottom bar */
+.bar{position:sticky;bottom:0;display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(transparent,var(--paper) 35%)}
+.insp{flex:1;font-size:14px;color:var(--mute);min-height:1.4em}
+.insp b{font:600 18px var(--f-kana);color:var(--ink)}
+.kbd{font-size:12px;color:var(--mute)}
+
+/* overlay */
+.ov{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);display:grid;place-items:center;z-index:20;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet{background:var(--paper);border-radius:14px;width:min(720px,100%);max-height:100%;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px;border:1px solid var(--line)}
+.sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sheet h2{margin:0;font-family:var(--f-display);font-size:24px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button[aria-pressed=true]{background:var(--red);color:var(--red-ink);border-color:var(--red)}
+.grid50{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.kc{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 2px;text-align:center;min-height:68px}
+.kc b{display:block;font:600 26px/1.2 var(--f-kana)}
+.kc span{font-size:12px;color:var(--mute)}
+.kc.no{opacity:.35}
+.kc.empty{visibility:hidden}
+.dots{display:flex;gap:2px;justify-content:center;margin-top:2px}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--red)}
+.list{display:flex;flex-direction:column;gap:6px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.li b{font:600 22px/1.2 var(--f-kana)}
+.set{display:flex;flex-direction:column;gap:6px}
+.set p{margin:0;color:var(--mute);font-size:14px}
+.end-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.end-stats b{display:block;font-family:var(--f-display);font-size:32px;color:var(--red)}
+.end-stats span{font-size:13px;color:var(--mute)}
+
+@media (max-width:600px){
+  .stage{grid-template-columns:minmax(0,1fr);gap:10px}
+  .sign{position:static;writing-mode:horizontal-tb;min-height:0;padding:10px 14px;font-size:22px;letter-spacing:.06em}
+  .lan{width:24px;height:31px;font-size:13px}
+  .string{gap:10px 4px}
+  .say{grid-template-columns:minmax(0,1fr)}
+  .kbd{display:none}
+  .opt.jp{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 class="brand">Lanterns of Hoshimura<small>A Japanese reading adventure, from zero</small></h1>
+    <div class="stats"><span class="hearts" id="hearts" aria-label="Hearts"></span><span id="lvl"></span></div>
+    <nav class="nav">
+      <button id="bJournal" type="button">Journal</button>
+      <button id="bPractice" type="button">Practice</button>
+      <button id="bSettings" type="button">Settings</button>
+    </nav>
+  </header>
+  <div id="string" aria-label="Village lanterns, one per kana"></div>
+  <div class="lit-count" id="litCount"></div>
+  <main class="stage">
+    <div class="sign" id="sign"><span id="signJp">ほしむら</span><small id="signEn">Hoshimura</small></div>
+    <div>
+      <section class="log" id="log" aria-live="polite"></section>
+      <div class="bar">
+        <div class="insp" id="insp">Tap any highlighted word to hear it.</div>
+        <span class="kbd" id="kbd">Enter ↵</span>
+        <button class="btn primary" id="cont" type="button" hidden>Continue</button>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+/* ---------- data ---------- */
+const KANA_RAW=[
+ [1,'あ','a','A cross over a big loop, like an apple with its stem. "Ah!"'],
+ [1,'い','i','Two eels standing side by side: "ee".'],
+ [1,'う','u','A little dash over a hook, like a mouth puckered to say "oo".'],
+ [1,'え','e','An exotic bird doing the splits: "eh?"'],
+ [1,'お','o','Like あ with a dot flying off. "Oh! There goes my button."'],
+ [2,'か','ka','A karate chop with a kick on the side: "ka!"'],
+ [2,'き','ki','A key with two teeth: "ki".'],
+ [2,'く','ku','An open beak: "cuckoo" starts with ku.'],
+ [2,'け','ke','A keg standing next to its tap: "ke".'],
+ [2,'こ','ko','Two coins lying on top of each other: "ko".'],
+ [2,'さ','sa','A curved saddle with a cross on top: "sa".'],
+ [2,'し','shi','A fishhook. She fishes: "shi" (not "si").'],
+ [2,'す','su','A swing that loops around once: "su".'],
+ [2,'せ','se','A mouth with one big tooth, saying "se".'],
+ [2,'そ','so','A zigzag needle and thread: sew, "so".'],
+ [3,'た','ta','Looks like the letters t and a squeezed together: "ta".'],
+ [3,'ち','chi','A cheerleader with a round belly: "chi" (not "ti").'],
+ [3,'つ','tsu','A single wave, as in tsunami: "tsu".'],
+ [3,'て','te','An arm reaching out. て even means "hand".'],
+ [3,'と','to','A toe with a thorn stuck in it: "to".'],
+ [3,'な','na','Someone kneeling beside a cross: "na".'],
+ [3,'に','ni','Holds two short lines, 二, and "two" in Japanese is ni.'],
+ [3,'ぬ','nu','Noodles twisted around chopsticks: "nu".'],
+ [3,'ね','ne','A cat with a curled tail. ねこ (cat) starts with ne.'],
+ [3,'の','no','A round "no entry" sign: "no".'],
+ [4,'は','ha','A laughing face: "ha!" As a topic marker it is read "wa".'],
+ [4,'ひ','hi','A big grin: "hee hee".'],
+ [4,'ふ','fu','Mount Fuji with puffs of cloud: "fu".'],
+ [4,'へ','he','A small hill you walk up: "heh".'],
+ [4,'ほ','ho','Like は with a hat on top: "ho ho ho".'],
+ [4,'ま','ma','Mama with two arms out and a round skirt: "ma".'],
+ [4,'み','mi','Looks like the number 21. "Me" at 21.'],
+ [4,'む','mu','A cow with one horn: "moo".'],
+ [4,'め','me','An eye with a lid. め even means "eye".'],
+ [4,'も','mo','A fishhook with two worms: more bait, "mo".'],
+ [5,'や','ya','A yak with its horns up: "ya".'],
+ [5,'ゆ','yu','A U-turn with a fish caught in it: "yu".'],
+ [5,'よ','yo','A yo-yo hanging off a string: "yo".'],
+ [5,'ら','ra','A rabbit with one ear up: "ra".'],
+ [5,'り','ri','Two reeds by the river: "ri".'],
+ [5,'る','ru','A road that ends in a loop, like a route: "ru".'],
+ [5,'れ','re','Someone kneeling to re-tie a shoe: "re".'],
+ [5,'ろ','ro','Like る but the road has no loop: "ro".'],
+ [5,'わ','wa','Like ね without the curl: a wasp\'s waist, "wa".'],
+ [5,'を','wo','Only used as a particle that marks the object. Say it "o".'],
+ [5,'ん','n','The only kana that is just a consonant: "n".']
+];
+const KANA=KANA_RAW.map(([ch,k,r,m])=>({ch,k,r,m,set:'h'}));
+const HMAP0=Object.fromEntries(KANA.map(x=>[x.k,x]));
+// tenten (゛) and maru (゜): chapter 6
+const DAKU=[['かきくけこ','がぎぐげご','ga gi gu ge go'],['さしすせそ','ざじずぜぞ','za ji zu ze zo'],['たちつてと','だぢづでど','da ji zu de do'],['はひふへほ','ばびぶべぼ','ba bi bu be bo'],['はひふへほ','ぱぴぷぺぽ','pa pi pu pe po']];
+DAKU.forEach(([b,d,rs])=>{const R=rs.split(' ');[...d].forEach((c,i)=>{const bc=b[i],br=HMAP0[bc].r,maru=d[0]==='ぱ';
+  KANA.push({ch:6,k:c,r:R[i],set:'d',base:bc,m:`${bc} (${br}) ${maru?'with a little circle, maru, pops into':'with two drops, tenten, turns heavier:'} ${R[i]}.${c==='ぢ'||c==='づ'?' Rare. It sounds the same as '+(c==='ぢ'?'じ':'ず')+'.':''}`})})});
+// katakana: chapters 7 and 8 (same order as KANA_RAW)
+const KATA_M=['An axe swinging down: "ah!"','An easel leaning on a stick: "ee".','う with a flat hat on top: "oo".','A steel beam lying on its side: "e" for engineering.','An opera singer with arms flung wide: "oh!"',
+ 'か without the little kick on the side: "ka".','A key with two teeth, like き without its bottom curve: "ki".','A cook\'s hat seen from the side: "ku".','A K tipped over on its side: "ke".','The corner of a box, two sides: "ko".',
+ 'A signpost on two posts: "sa".','A smiling face: three drops on the left, and the last stroke sweeps UP. "She" smiles.','Someone sliding downhill on skis: "su".','Like せ with a sharp elbow: "se".','A so-so face: the long stroke falls DOWN from the top. Not ン.',
+ 'Like ク with an extra slash inside: "ta".','Like ち with the belly cut off and a cap on top: "chi".','A tsunami: drops across the TOP, and the stroke falls DOWN. Not シ.','A telephone pole with its wire: "te".','A totem pole with one branch: "to".',
+ 'A knife laid across a cross: "na".','Two lines, 二. "Two" is ni, just like に.','Chopsticks pinching a noodle: "nu".','A net hanging from a hook: "ne".','One clean slash: "no!"',
+ 'Two lines spreading like a burst of laughter: "ha".','A heel kicking back: "hi".','The slope of Mount Fuji from the side: "fu".','Identical to hiragana へ: "he".','A cross standing on little legs: "ho".',
+ 'A folded apron, like mama\'s: "ma".','Three lines, like singing "mi mi mi".','A cow\'s face with a pointy chin: "moo".','An X with a tail, like a winking eye: "me".','Like も without the hook: "mo".',
+ 'Like や, a yak\'s horn: "ya".','A U-turn with a flat road under it: "yu".','A backward E, the side of a yo-yo box: "yo".',
+ 'A rabbit\'s ear over a hook: "ra".','Like り, two reeds by the river: "ri".','Two roots spreading underground: "ru".','A check mark, review done: "re".','A square road block: "ro".',
+ 'A wide wave of the hand: "wa".','ワ with an extra bar. Almost never used. Say "o".','Like ソ, but the long stroke rises UP from the bottom: "n".'];
+const toKata=c=>String.fromCharCode(c.charCodeAt(0)+0x60);
+KANA_RAW.forEach(([,h,r],i)=>KANA.push({ch:i<25?7:8,k:toKata(h),r,set:'k',twin:h,m:KATA_M[i]}));
+const KMAP=Object.fromEntries(KANA.map(x=>[x.k,x]));
+const scriptOf=x=>x.set==='k'||x.set==='j'||x.set==='s'?x.set:'h';
+// gojuon grid layouts for the journal ('_' = empty cell)
+const GRID=['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','や_ゆ_よ','らりるれろ','わ___を','ん____'];
+const GRID_D=['がぎぐげご','ざじずぜぞ','だぢづでど','ばびぶべぼ','ぱぴぷぺぽ'];
+const GRID_K=GRID.map(r=>[...r].map(c=>c==='_'?c:toKata(c)).join(''));
+// first kanji: chapters 9 and 10. [ch, kanji, kun kana, kun romaji, on reading (katakana), on romaji, meaning, mnemonic]
+const KANJI=[
+ [9,'山','やま','yama','サン','san','mountain','Three peaks, the middle one tallest.'],
+ [9,'川','かわ','kawa','セン','sen','river','Three lines of water flowing downhill.'],
+ [9,'木','き','ki','モク','moku','tree','A trunk, branches spreading up, roots reaching down.'],
+ [9,'日','ひ','hi','ニチ','nichi','sun, day','A window with the sun shining in it. One sunrise is one day.'],
+ [9,'月','つき','tsuki','ゲツ','getsu','moon, month','A crescent moon with two clouds drifting across it.'],
+ [9,'火','ひ','hi','カ','ka','fire','A campfire with sparks flying off both sides.'],
+ [9,'水','みず','mizu','スイ','sui','water','A stream splitting around a rock in the middle.'],
+ [9,'人','ひと','hito','ジン','jin','person','Two legs, walking.'],
+ [9,'口','くち','kuchi','コウ','kou','mouth','An open mouth: a simple square.'],
+ [9,'目','め','me','モク','moku','eye','An eye stood on its end, lids and pupil inside.'],
+ [9,'大','おお','oo','ダイ','dai','big','A person stretching their arms as wide as they can.'],
+ [9,'小','ちい','chii','ショウ','shou','small','A tiny figure with a dot on each side. Small.'],
+ [10,'一','いち','ichi','イチ','ichi','one','One line.'],
+ [10,'二','に','ni','ニ','ni','two','Two lines.'],
+ [10,'三','さん','san','サン','san','three','Three lines.'],
+ [10,'四','よん','yon','シ','shi','four','A window with curtains: four sides. Usually read よん, because し sounds like "death".'],
+ [10,'五','ご','go','ゴ','go','five','A spool of thread wound in the middle: five.'],
+ [10,'六','ろく','roku','ロク','roku','six','A figure in a hat, kicking out both legs.'],
+ [10,'七','なな','nana','シチ','shichi','seven','An upside-down 7 with a line through it.'],
+ [10,'八','はち','hachi','ハチ','hachi','eight','Two strokes spreading apart like a widening path.'],
+ [10,'九','きゅう','kyuu','ク','ku','nine','An arm reaching around a corner: almost ten, but not quite.'],
+ [10,'十','じゅう','juu','ジュウ','juu','ten','A cross. Ten fingers held out in two crossing hands.'],
+ [10,'星','ほし','hoshi','セイ','sei','star','The sun 日 above a sprout being born 生. A star is a newborn sun.'],
+ [10,'村','むら','mura','ソン','son','village','A tree 木 beside a hand measuring out land: a village among the trees.']
+];
+KANJI.forEach(([ch,k,kana,r,on,onr,en,m])=>KANA.push({ch,k,r,set:'j',kana,on,onr,en,m}));
+KANJI.forEach(([,k])=>{KMAP[k]=KANA.find(x=>x.k===k)});
+const GRID_J=['山川木日月','火水人口目','大小___','一二三四五','六七八九十','星村___'];
+// small kana: chapters 11 and 12
+const YO=['き','し','ち','に','ひ','み','り','ぎ','じ','び','ぴ'];
+YO.forEach(b=>['ゃ','ゅ','ょ'].forEach((y,i)=>{const br=KMAP[b].r,v='auo'[i];const r=/(sh|ch|j)i$/.test(br)?br.slice(0,-1)+v:br.slice(0,-1)+'y'+v;
+  KANA.push({ch:11,k:b+y,r,set:'s',base:b,m:`${b} (${br}) with a small ${y} squeezes into one beat: ${r}.`})}));
+KANA.push({ch:12,k:'っ',r:'pause',set:'s',noq:1,m:'A small つ is never said out loud. It is a one-beat pause that doubles the next consonant: きて (kite) becomes きって (kitte).'});
+KANA.filter(x=>x.set==='s').forEach(x=>{KMAP[x.k]=x});
+const GRID_S=YO.map(b=>[b+'ゃ',b+'ゅ',b+'ょ']).concat([['っ','_','_']]);
+const SETS=[{id:'h',jp:'ひらがな',en:'Hiragana',grid:GRID},{id:'d',jp:'てんてん',en:'Tenten and maru',grid:GRID_D},{id:'k',jp:'カタカナ',en:'Katakana',grid:GRID_K},{id:'j',jp:'かんじ',en:'Kanji',grid:GRID_J},{id:'s',jp:'ちいさいかな',en:'Small kana',grid:GRID_S}];
+const TOTAL=12;
+const sayK=x=>x.kana||x.k;
+// romaji for the katakana name builder
+const RO=Object.fromEntries(KANA.map(x=>[x.k,x.r]));
+GRID_D.join('').split('').forEach(c=>{RO[toKata(c)]=KMAP[c].r});
+function romanize(arr){let out='',dbl=false;
+  for(const c of arr){
+    if(c==='ッ'){dbl=true;continue}
+    if(c==='ー'){const m=out.match(/[aeiou]$/);out+=m?m[0]:'';continue}
+    const y={'ャ':'a','ュ':'u','ョ':'o'}[c];
+    if(y){if(/(sh|ch|j)i$/.test(out))out=out.slice(0,-1)+y;else if(/i$/.test(out))out=out.slice(0,-1)+'y'+y;else out+='y'+y;continue}
+    const v={'ァ':'a','ィ':'i','ェ':'e','ォ':'o'}[c];
+    if(v){if(/[^aeiou][aeiou]$/.test(out))out=out.slice(0,-1)+v;else out+=v;continue}
+    let r=RO[c]||'';if(dbl&&r){r=r[0]+r;dbl=false}out+=r}
+  return out}
+
+// [id, jp, romaji, english, chapter, flags]  flags: c=set phrase, p=particle
+const VOC_RAW=[
+ ['こんにちは','こんにちは','konnichiwa','hello',1,'c'],['はい','はい','hai','yes',1,'c'],['いいえ','いいえ','iie','no',1,''],
+ ['あい','あい','ai','love',1,''],['いえ','いえ','ie','house',1,''],['うえ','うえ','ue','above, up',1,''],['あお','あお','ao','blue',1,''],['いい','いい','ii','good',1,''],
+ ['おはよう','おはよう','ohayou','good morning',2,'c'],['あさ','あさ','asa','morning',2,''],['かさ','かさ','kasa','umbrella',2,''],['すし','すし','sushi','sushi',2,''],
+ ['いか','いか','ika','squid',2,''],['しお','しお','shio','salt',2,''],['あか','あか','aka','red',2,''],['かお','かお','kao','face',2,''],['すき','すき','suki','like (it)',2,''],
+ ['おかし','おかし','okashi','sweets',2,''],['いす','いす','isu','chair',2,''],
+ ['ねこ','ねこ','neko','cat',3,''],['いぬ','いぬ','inu','dog',3,''],['て','て','te','hand',3,''],['なつ','なつ','natsu','summer',3,''],['くち','くち','kuchi','mouth',3,''],
+ ['した','した','shita','below, down',3,''],['なに','なに','nani','what?',3,''],['あなた','あなた','anata','you',3,''],['ちいさい','ちいさい','chiisai','small',3,''],['たかい','たかい','takai','tall, high',3,''],
+ ['はな','はな','hana','flower',4,''],['ほし','ほし','hoshi','star',4,''],['ひと','ひと','hito','person',4,''],['まち','まち','machi','town',4,''],['みみ','みみ','mimi','ear',4,''],
+ ['め','め','me','eye',4,''],['もも','もも','momo','peach',4,''],['みせ','みせ','mise','shop',4,''],['ふね','ふね','fune','boat',4,''],['うみ','うみ','umi','sea',4,''],
+ ['くま','くま','kuma','bear',4,''],['もち','もち','mochi','rice cake',4,''],['wa','は','wa','topic marker ("as for…")',4,'p'],['です','です','desu','is, am (polite)',4,'c'],
+ ['やま','やま','yama','mountain',5,''],['よる','よる','yoru','night',5,''],['ゆき','ゆき','yuki','snow',5,''],['わたし','わたし','watashi','I, me',5,''],['なまえ','なまえ','namae','name',5,''],
+ ['ほん','ほん','hon','book',5,''],['みかん','みかん','mikan','mandarin orange',5,''],['そら','そら','sora','sky',5,''],['ゆめ','ゆめ','yume','dream',5,''],
+ ['no','の','no','\'s (possession)',5,'p'],['ありがとう','ありがとう','arigatou','thank you',5,'c'],['さようなら','さようなら','sayounara','goodbye',5,''],['おやすみ','おやすみ','oyasumi','good night',5,''],
+ ['かぎ','かぎ','kagi','key',6,''],['かき','かき','kaki','persimmon',6,''],['ごはん','ごはん','gohan','rice, a meal',6,''],['みず','みず','mizu','water',6,''],['かぜ','かぜ','kaze','wind',6,''],
+ ['げんき','げんき','genki','well, full of energy',6,''],['だれ','だれ','dare','who?',6,''],['まど','まど','mado','window',6,''],['ぶどう','ぶどう','budou','grapes',6,''],['たまご','たまご','tamago','egg',6,''],
+ ['かばん','かばん','kaban','bag',6,''],['さんぽ','さんぽ','sanpo','a walk',6,''],['てんぷら','てんぷら','tenpura','tempura',6,''],['ぼうし','ぼうし','boushi','hat',6,''],['にほんご','にほんご','nihongo','Japanese (language)',6,''],
+ ['てんき','てんき','tenki','weather',6,''],['でんき','でんき','denki','electric light',6,''],
+ ['アイス','アイス','aisu','ice cream',7,''],['ケーキ','ケーキ','keeki','cake',7,''],['ノート','ノート','nooto','notebook',7,''],['ネクタイ','ネクタイ','nekutai','necktie',7,''],['ココア','ココア','kokoa','cocoa',7,''],
+ ['チーズ','チーズ','chiizu','cheese',7,''],['ギター','ギター','gitaa','guitar',7,''],['ドア','ドア','doa','door',7,''],['スキー','スキー','sukii','skiing',7,''],['セーター','セーター','seetaa','sweater',7,''],
+ ['パン','パン','pan','bread',8,''],['カメラ','カメラ','kamera','camera',8,''],['メロン','メロン','meron','melon',8,''],['トマト','トマト','tomato','tomato',8,''],['バナナ','バナナ','banana','banana',8,''],
+ ['ホテル','ホテル','hoteru','hotel',8,''],['ラジオ','ラジオ','rajio','radio',8,''],['テレビ','テレビ','terebi','television',8,''],['コーヒー','コーヒー','koohii','coffee',8,''],['ペン','ペン','pen','pen',8,''],
+ ['ミルク','ミルク','miruku','milk',8,''],['レモン','レモン','remon','lemon',8,''],
+ ['日本','日本','nihon','Japan',9,'','にほん'],['日本人','日本人','nihonjin','Japanese person',9,'','にほんじん'],['火山','火山','kazan','volcano',9,'','かざん'],
+ ['大きい','大きい','ookii','big',9,'','おおきい'],['小さい','小さい','chiisai','small (in kanji)',9,'','ちいさい'],['大人','大人','otona','adult',9,'','おとな'],
+ ['一人','一人','hitori','one person, alone',10,'','ひとり'],['二人','二人','futari','two people',10,'','ふたり'],['十人','十人','juunin','ten people',10,'','じゅうにん'],
+ ['三日月','三日月','mikazuki','crescent moon',10,'','みかづき'],['星村','星村','hoshimura','Hoshimura, Star Village',10,'','ほしむら'],['村人','村人','murabito','villagers',10,'','むらびと'],
+ ['にゃー','にゃー','nyaa','meow',11,''],['おちゃ','おちゃ','ocha','tea',11,''],['しゃしん','しゃしん','shashin','photo',11,''],['きょう','きょう','kyou','today',11,''],['きゅうり','きゅうり','kyuuri','cucumber',11,''],
+ ['ひゃく','ひゃく','hyaku','hundred',11,''],['りょこう','りょこう','ryokou','trip, travel',11,''],['でんしゃ','でんしゃ','densha','train',11,''],['じしょ','じしょ','jisho','dictionary',11,''],
+ ['びょういん','びょういん','byouin','hospital',11,''],['びよういん','びよういん','biyouin','hair salon',11,''],
+ ['おと','おと','oto','sound',12,''],['おっと','おっと','otto','husband',12,''],['きって','きって','kitte','postage stamp',12,''],['がっこう','がっこう','gakkou','school',12,''],
+ ['きっぷ','きっぷ','kippu','ticket',12,''],['ざっし','ざっし','zasshi','magazine',12,''],['いっしょ','いっしょ','issho','together',12,''],['ちょっと','ちょっと','chotto','a little',12,''],
+ ['おばあさん','おばあさん','obaasan','grandmother',12,''],['おばさん','おばさん','obasan','aunt',12,''],['おかあさん','おかあさん','okaasan','mother',12,''],
+ ['シャツ','シャツ','shatsu','shirt',12,''],['ジュース','ジュース','juusu','juice',12,''],['チョコ','チョコ','choko','chocolate',12,''],['コップ','コップ','koppu','cup',12,''],['ベッド','ベッド','beddo','bed',12,''],
+ ['ga','が','ga','marks what you like (with すき)',12,'p']
+];
+const VOC=VOC_RAW.map(([id,jp,ro,en,ch,f,kana])=>({id,jp,ro,en,ch,kana,chunk:f.includes('c'),part:f.includes('p')}));
+const sayOf=v=>v.kana||v.jp;
+const rtOf=v=>v.kana||v.ro;
+const VMAP=Object.fromEntries(VOC.map(v=>[v.id,v]));
+const ALT={'こんにちは':['konnichiha']};
+
+const NPC={hana:{kana:'はな',en:'Hana'},kuma:{kana:'くま',en:'Kuma'},saki:{kana:'さき',en:'Saki'},sora:{kana:'そら',en:'Sora'},nico:{kana:'ニコ',en:'Nico'},baa:{kana:'おばあさん',en:'Grandma'},damari:{kana:null,en:'The Damari'}};
+
+/* ---------- story ---------- */
+const N=text=>({t:'nar',text});
+const S=who=>text=>({t:'say',who,text});
+const H=S('hana'),K=S('kuma'),SA=S('saki'),SO=S('sora'),D=S('damari'),NI=S('nico'),BA=S('baa');
+const ASK=(who,text,q,opts,say)=>({t:'ask',who,text,q,say,opts:opts.map(([l,ok,fb])=>({l,ok,fb}))});
+const SCRIPT=[
+ {t:'chapter',ch:1,title:'The Silent Inn'},
+ {t:'scene',jp:'やどや',en:'The inn'},
+ N('Rain drums on a tiled roof. You open your eyes in a small room that smells of cedar and tea.'),
+ N('Outside the window, a string of paper lanterns sways in the wind. Every one of them is dark. Every one of them is blank.'),
+ H('Oh! You\'re awake. You washed up by the river last night, half frozen.'),
+ H('Here, people greet each other with {こんにちは}. It means hello. Tap the word to hear it, then try it yourself.'),
+ {t:'words',ids:['こんにちは','はい','いいえ']},
+ ASK('hana','{こんにちは}!','How do you greet her back?',[['{こんにちは}',1,'Ha! Your accent is terrible. I love it.'],['{いいえ}',0,'いいえ means "no". Rude way to start a friendship.'],['{はい}',0,'はい means "yes". Close, but she said hello.']]),
+ H('I\'m Hana. My family runs this inn. Are you hungry?'),
+ ASK('hana','','Answer her:',[['{はい}',1,'I thought so. Sit, sit.'],['{いいえ}',1,'Your stomach just growled. That sounded like はい to me.']]),
+ N('Over rice and miso soup, Hana explains. This is Hoshimura, the Star Village. In seven nights, the Lantern Festival begins.'),
+ H('But a month ago the lanterns went blank. A spirit came down from the mountain. We call it the Damari, the silent one. It eats the sounds right off the paper.'),
+ H('And when the sounds go, people start forgetting words. Grandma forgot the word for "umbrella" yesterday. She stood in the rain, pointing at the sky.'),
+ H('Kuma-san the lantern maker says only someone who learns the sounds fresh can paint them back. Someone who never knew them before…'),
+ H('…someone like you.'),
+ {t:'scene',jp:'こうぼう',en:'Kuma\'s workshop'},
+ N('A huge man with a beard like a bear sits among paper and bamboo strips. He does not look up.'),
+ K('Hmph. A beginner. Good. Beginners hear clearly. Sit.'),
+ K('Japanese has a sound alphabet called hiragana. Each character is one beat of sound. We start with the five vowels. Every other sound is built on them.'),
+ {t:'teach',kana:['あ','い','う','え','お']},
+ K('Not bad. Sounds make words. Read these.'),
+ {t:'words',ids:['あい','いえ','うえ','あお','いい']},
+ ASK('kuma','What does {あお} mean?','Choose one:',[['blue',1,'Correct. Like the sky before the Damari came.'],['house',0,'That\'s いえ. Look again.'],['love',0,'That\'s あい. Look again.']]),
+ ASK('kuma','And "house"?','Choose one:',[['{いえ}',1,'Hm.'],['{うえ}',0,'うえ is "above". The roof is うえ, the house is something else.'],['{あい}',0,'あい is love. A house with love is nice, but no.']]),
+ K('If someone says {いい}, it means "good". You will hear it often. Not from me.'),
+ N('A cold draft snuffs the candle. Something pale slides through the paper wall: a wisp of fog with a hollow, hungry mouth.'),
+ K('A Damari wisp! It wants the vowels you just learned. Say them back at it. Loudly!'),
+ {t:'battle',name:'Fog wisp',hp:5,pool:[1]},
+ K('…{いい}.'),
+ N('Five lanterns outside the workshop flicker and glow. On each one, a vowel: あ い う え お.'),
+ {t:'item',name:'Kuma\'s brush',desc:'A thick bamboo brush. It paints sounds back onto lanterns.'},
+ H('You did it! Five lanterns! Only forty-one to go.'),
+ {t:'chapterEnd',ch:1},
+
+ {t:'chapter',ch:2,title:'The Morning Market'},
+ {t:'scene',jp:'いちば',en:'The market'},
+ N('Morning. The market fills with steam, shouting, and the smell of grilled fish.'),
+ H('In the morning we don\'t say こんにちは. We say {おはよう}. Good morning!'),
+ {t:'words',ids:['おはよう']},
+ ASK('hana','{おはよう}!','Greet her back:',[['{おはよう}',1,'Good! You\'re a morning person now.'],['{こんにちは}',0,'That\'s for daytime. In the morning, use おはよう.'],['{いいえ}',0,'No? No to the morning? Fair, but try again.']]),
+ K('Two new rows today. K sounds and S sounds. か is just k plus あ. Watch.'),
+ {t:'teach',kana:['か','き','く','け','こ']},
+ K('Now S. One of them misbehaves: し is "shi", not "si". Japanese likes to keep you awake.'),
+ {t:'teach',kana:['さ','し','す','せ','そ']},
+ {t:'words',ids:['あさ','かさ','すし','いか','しお','あか','かお','すき','おかし','いす']},
+ N('Halfway down the street, a fishmonger is staring at her own stall, frowning.'),
+ SA('I know this… it\'s the long one with all the legs… ugh! The Damari took the word right out of my mouth!'),
+ ASK('saki','Please, what is this called?','She holds up a squid.',[['{いか}',1,'いか! Yes! Thank you, stranger.'],['{すし}',0,'That\'s sushi! Close. It often ends up as sushi.'],['{かさ}',0,'An umbrella with legs? No.']]),
+ SA('Now what do I sprinkle on it… the white, salty stuff…'),
+ ASK('saki','','The white, salty stuff is:',[['{しお}',1,'しお! You\'re good at this.'],['{あさ}',0,'あさ is morning. Sprinkling morning on squid? Poetic, but no.'],['{おかし}',0,'おかし are sweets. Candied squid? Please no.']]),
+ SA('I\'m Saki. Here, take some {おかし} for the road.'),
+ {t:'item',name:'おかし from Saki',desc:'Sweet bean cakes. They taste like early spring.'},
+ N('Thunder. Fat raindrops start to fall on the market.'),
+ H('It\'s raining! Quick, we need an… an… oh no, what\'s the word…'),
+ ASK('hana','','What do you hold over your head in the rain?',[['{かさ}',1,'かさ! Umbrella! I almost lost it too. It\'s getting worse.'],['{かお}',0,'かお is your face. Holding your face over your head is hard.'],['{いす}',0,'A chair? Creative. Wrong, but creative.']]),
+ H('Do you like {すし}? In Japanese, "I like it" is just {すき}.'),
+ ASK('hana','{すし}… {すき}?','Do you like sushi?',[['{すき}',1,'Me too! Saki makes the best in town.'],['{いいえ}',1,'More for me, then.']]),
+ N('The rain stops at once. The market goes quiet. The paper on every stall begins to curl and turn white.'),
+ SA('It\'s here! The big one!'),
+ {t:'battle',name:'Rain Damari',hp:7,pool:[1,2]},
+ N('Ten new lanterns blaze over the market: か き く け こ, さ し す せ そ. People cheer, and everyone suddenly remembers how to haggle.'),
+ K('{いい}. Fifteen. Tomorrow, the river.'),
+ {t:'chapterEnd',ch:2},
+
+ {t:'chapter',ch:3,title:'The River Path'},
+ {t:'scene',jp:'かわ',en:'The river'},
+ N('Stepping stones follow the river up toward the mountain. A grey cat sits on the first stone, as if she has been waiting for you.'),
+ H('That\'s Mochi. She\'s nobody\'s cat and everybody\'s cat. She likes you.'),
+ K('T sounds and N sounds. Two more oddballs: ち is "chi" and つ is "tsu".'),
+ {t:'teach',kana:['た','ち','つ','て','と']},
+ {t:'teach',kana:['な','に','ぬ','ね','の']},
+ {t:'words',ids:['ねこ','いぬ','て','なつ','くち','した','なに','あなた','ちいさい','たかい']},
+ H('Now you can read what Mochi is. She\'s a {ねこ}.'),
+ ASK('hana','And what is the enemy of a cat? According to cats, anyway.','',[['{いぬ}',1,'Exactly. Mochi hisses at every いぬ in town.'],['{ねこ}',0,'A cat\'s enemy is… another cat? Sometimes. But no.'],['{なつ}',0,'なつ is summer. Cats love summer.']]),
+ N('Mochi flicks her tail and trots ahead. By the water, a small child is trying to catch fish with bare hands.'),
+ SO('Hey! Who are you? {なに}? What are you staring at?'),
+ H('That\'s Sora. Sora, this one is going to relight the lanterns.'),
+ SO('Them? They can barely talk! Okay. Riddle time. Get one wrong and you carry my bucket.'),
+ ASK('sora','I eat with it and I talk with it. {なに}?','',[['{くち}',1,'Hmph. Lucky guess.'],['{て}',0,'て is your hand! Do you talk with your hand?'],['{した}',0,'した means "below". Try again!']]),
+ ASK('sora','Mochi is {ちいさい}. The mountain is…?','',[['{たかい}',1,'Fine. Yes. The mountain is たかい.'],['{ちいさい}',0,'Small?! Have you seen it? It\'s HUGE.'],['{した}',0,'Below? It\'s right above us!']]),
+ ASK('sora','Last one. I\'m holding out my… what?','',[['{て}',1,'Okay, okay. You win.'],['{ねこ}',0,'Holding out a cat? Mochi would scratch me.'],['{くち}',0,'You can\'t hold out your mouth. Gross.']]),
+ SO('Fine. You can be my friend. {あなた} is weird, though.'),
+ N('The river goes still. Mochi\'s fur stands on end. Fog pours down the path, thick and cold, and inside the fog there is a mouth.'),
+ SO('It\'s eating the river\'s sound! I can\'t hear the water!'),
+ {t:'battle',name:'River Damari',hp:9,pool:[1,2,3]},
+ N('The river roars back to life. Ten lanterns light up along the stepping stones, their reflections dancing on the water.'),
+ SO('That was so cool. …Don\'t tell anyone I said that.'),
+ {t:'item',name:'River stone',desc:'Sora gave you a smooth stone. "For luck," they mumbled.'},
+ {t:'chapterEnd',ch:3},
+
+ {t:'chapter',ch:4,title:'Stars Over the Rooftops'},
+ {t:'scene',jp:'まち',en:'The town at night'},
+ N('Night. You and Kuma-san paint lanterns by candlelight while Hana reads the festival list aloud.'),
+ K('H sounds and M sounds. ふ is soft. Blow out a candle gently and you\'ll have it.'),
+ {t:'teach',kana:['は','ひ','ふ','へ','ほ']},
+ {t:'teach',kana:['ま','み','む','め','も']},
+ H('Wait! Now you can read my name: はな. It means "flower". Look, I\'m in the word list!'),
+ {t:'words',ids:['はな','ほし','ひと','まち','みみ','め','もも','みせ','ふね','うみ','くま','もち']},
+ K('And my name, {くま}, means bear. Do not laugh.'),
+ H('And Mochi is {もち}, a rice cake. Because she\'s round and soft.'),
+ K('Now. Sentences. You need two pieces. When は marks the topic of a sentence, it is read "wa", not "ha". And {です} at the end means "is".'),
+ {t:'words',ids:['wa','です']},
+ K('{もち} {wa} {ねこ} {です}. Mochi is a cat. Topic, は, thing, です. That is the whole trick.'),
+ {t:'order',prompt:'Say "Hana is a person."',tiles:['はな','wa','ひと','です'],extra:['ねこ'],en:'Hana is a person.'},
+ ASK('hana','{ほし} {wa} {たかい} {です}.','What does Hana mean?',[['The stars are high.',1,'Yes! High up, out of reach. Usually.'],['The stars are small.',0,'Small would be ちいさい.'],['The sea is high.',0,'The sea is うみ. Look at the first word again.']]),
+ N('Hana climbs onto the roof to hang the newest lanterns and points up at the sky.'),
+ H('Look at all the {ほし}! Hoshimura means "star village". You can almost read it now: ほしむ… the ら comes later.'),
+ N('Then the stars start to go out. One by one. Not clouds. Something is swallowing them.'),
+ H('It\'s eating the stars\' names! Kuma-san!'),
+ K('Paint fast. Speak faster.'),
+ {t:'battle',name:'Star-eating Damari',hp:11,pool:[1,2,3,4]},
+ N('The stars blink back on. Ten lanterns light along the rooftops.'),
+ H('You saved the {ほし}! The stars, I mean. You know what I mean.'),
+ {t:'item',name:'Paper star',desc:'Hana folded it from a spoiled lantern sheet.'},
+ K('Last row tomorrow. Then the mountain. The Damari lives at the old shrine at the top.'),
+ {t:'chapterEnd',ch:4},
+
+ {t:'chapter',ch:5,title:'The Mountain Shrine'},
+ {t:'scene',jp:'やま',en:'The mountain'},
+ N('Snow at the trailhead. Sora is waiting with a bucket and a stubborn face. Mochi sits on their shoulders.'),
+ SO('I\'m coming. Don\'t argue.'),
+ K('The last sounds. Y, R, W, and ん, the only one that stands alone.'),
+ {t:'teach',kana:['や','ゆ','よ']},
+ {t:'teach',kana:['ら','り','る','れ','ろ']},
+ {t:'teach',kana:['わ','を','ん']},
+ SO('Now you can read MY name! そら. It means "sky". Better than "flower".'),
+ H('Hey!'),
+ {t:'words',ids:['やま','よる','ゆき','そら','ゆめ','ほん','みかん']},
+ ASK('sora','Is that up there a {やま} or a {ほん}?','Sora points at the peak.',[['{やま}',1,'Right. And we\'re climbing it. Ugh.'],['{ほん}',0,'A book?! You\'ve been in the cold too long.']]),
+ N('Halfway up, Kuma-san stops to catch his breath.'),
+ K('When you meet the Damari, you must say who you are. Three new words.'),
+ {t:'words',ids:['わたし','no','なまえ']},
+ K('{わたし} {no} {なまえ} {wa} … {です}. "My name is …". Literally: I\'s name, as for it, is ….'),
+ {t:'order',prompt:'Help Sora say "My name is Sora."',tiles:['わたし','no','なまえ','wa','そら','です'],extra:[],en:'My name is Sora.'},
+ SO('{わたし} {no} {なまえ} {wa} {そら} {です}! See? I\'m great at this.'),
+ {t:'words',ids:['ありがとう','さようなら','おやすみ']},
+ H('And if this works, we will all owe you a big {ありがとう}. Thank you.'),
+ {t:'scene',jp:'じんじゃ',en:'The shrine'},
+ N('The shrine at the summit is buried in snow. In the middle of the stone courtyard floats the Damari: huge, pale, and humming with a thousand muffled voices.'),
+ D('…… …… ……'),
+ H('It isn\'t saying anything. It CAN\'T say anything.'),
+ K('Then speak for it. Everything you have learned.'),
+ {t:'battle',name:'The Damari',hp:15,pool:[1,2,3,4,5],boss:true},
+ N('The Damari shrinks. The stolen sounds pour out of it like sparks and fly down the mountain. Below, all forty-six lanterns blaze to life.'),
+ N('What is left is small. A shivering wisp, no bigger than Mochi.'),
+ D('…な… ま… え…'),
+ H('{なまえ}… a name. It\'s asking for a name.'),
+ K('It ate sounds because it had none of its own. A spirit without a name is only hunger.'),
+ {t:'name',opts:['ゆき','ほし','ゆめ','よる']},
+ D('{わたし} {no} {なまえ} {wa} {$name} {です}.'),
+ D('{ありがとう}.'),
+ N('Seven nights later, the Lantern Festival fills Hoshimura with light. High on the mountain, one small pale lantern glows brighter than all the rest.'),
+ H('You could stay, you know. There\'s so much more to learn. Kanji, for a start.'),
+ SO('{おやすみ}! …That means good night, by the way. You\'re welcome.'),
+ {t:'chapterEnd',ch:5},
+
+ {t:'chapter',ch:6,title:'Two Drops of Rain'},
+ {t:'scene',jp:'まつり',en:'The festival'},
+ N('The festival lasts three nights. On the second night, a small pale lantern floats down from the mountain and bobs at your shoulder.'),
+ D('{$name}… {ありがとう}.'),
+ H('It came to visit you! Look, it wants to help paint.'),
+ N('The spirit flicks two tiny drops of water onto Kuma-san\'s lantern of か. They dry into two small marks in the corner, and the lantern\'s hum changes. It sings "ga".'),
+ K('Hm. Tenten. "Dot dot." Two small marks that make a sound heavier. か becomes が. Nothing new to memorize. Only a rule.'),
+ {t:'teach',rule:1,kana:['が','ぎ','ぐ','げ','ご']},
+ K('S works the same. One oddball again: し with tenten is じ, "ji".'),
+ {t:'teach',rule:1,kana:['ざ','じ','ず','ぜ','ぞ']},
+ {t:'words',ids:['かぎ','かき','ごはん','みず','かぜ','げんき']},
+ H('Oh no. Oh no no no. I lost my {かぎ}! The key to the storehouse!'),
+ N('Saki hurries over, holding up a bright orange fruit.'),
+ SA('Did someone say {かき}? Persimmons? I have plenty!'),
+ ASK('hana','Not a persimmon! A {かぎ}!','Listen. Which word is "key"?',[['{かぎ}',1,'Thank you! Two little drops, and it\'s a completely different word.'],['{かき}',0,'かき is a persimmon. Hard to open a door with fruit.']],'かぎ'),
+ SA('Two drops and the whole word changes? Your language is a menace, Hana.'),
+ H('It\'s YOUR language too!'),
+ N('Mochi trots up with something shiny in her mouth: the key.'),
+ H('Mochi! You genius! Are you {げんき}, little one? Full of energy?'),
+ K('T row and H row next. だ, で and ど are easy. ぢ and づ sound like じ and ず and almost never appear. Do not lose sleep over them.'),
+ {t:'teach',rule:1,kana:['だ','ぢ','づ','で','ど']},
+ K('H takes two kinds of mark. Two drops make B. A small circle makes P. The circle is called maru.'),
+ {t:'teach',rule:1,kana:['ば','び','ぶ','べ','ぼ']},
+ {t:'teach',rule:1,kana:['ぱ','ぴ','ぷ','ぺ','ぽ']},
+ {t:'words',ids:['だれ','まど','ぶどう','たまご','かばん','さんぽ','てんぷら','ぼうし','にほんご','てんき','でんき']},
+ SO('Hey! Riddle time again. And this time I\'m using the DOTS.'),
+ ASK('sora','Listen carefully.','Is Sora saying "weather" or "electric light"?',[['{でんき}',1,'Lucky. With dots it\'s electricity. Without, it\'s weather.'],['{てんき}',0,'That\'s weather. Listen for the heavier "d".']],'でんき'),
+ ASK('sora','I\'m starving. I want {てんぷら} and…','What goes with tempura?',[['{ごはん}',1,'Yes! You can\'t have tempura without rice.'],['{ぼうし}',0,'A hat? You eat hats?'],['{まど}',0,'A window. Crunchy.']]),
+ ASK('sora','{だれ}? Who can speak {にほんご} now?','',[['{わたし}',1,'Ha! Yes. You do. A little.'],['{いぬ}',0,'Dogs don\'t speak Japanese. Mochi says so.']]),
+ N('A gust of {かぜ} blows through the stalls. Every lantern with marks on it flickers. The marks are sliding off the paper like raindrops.'),
+ H('Something\'s left over from the old Damari. An echo!'),
+ K('Your spirit friend is shaking. It knows that echo. Help it.'),
+ {t:'battle',name:'Muddy echo',hp:10,pool:[5,6]},
+ N('The echo bursts into a spray of drops. Each one lands on a lantern, and twenty-five new lanterns glow with tenten and maru.'),
+ H('Seventy-one lanterns! Is that even allowed?'),
+ {t:'item',name:'Spirit drop',desc:'A drop of water that never dries. Your spirit friend left it in your palm.'},
+ {t:'chapterEnd',ch:6},
+
+ {t:'chapter',ch:7,title:'The Harbor of Sharp Letters'},
+ {t:'scene',jp:'みなと',en:'The harbor'},
+ N('Spring. One morning a ship with patched red sails drifts into the harbor. Its crates are stamped with sharp, angular letters, half of them faded.'),
+ SA('Those letters look like ours… but carved with a knife.'),
+ N('A woman with salt-white hair jumps down onto the dock.'),
+ NI('Hello! I trade things from far away. Coffee, cheese, guitars. But a sea fog licked half my labels blank on the voyage. It hissed at us the whole way. And nobody here can read the rest!'),
+ K('Katakana. The second alphabet. The same sounds as hiragana, in sharper shapes. We use it for words from other countries, for foreign names, and for loud things.'),
+ K('Some you already know. カ is か without its kick. Others are strangers. Vowels first, as always.'),
+ {t:'teach',kana:['ア','イ','ウ','エ','オ']},
+ {t:'teach',kana:['カ','キ','ク','ケ','コ']},
+ K('Careful with シ and ツ. シ has its drops on the left and its stroke sweeps up. ツ has its drops on top and its stroke falls down.'),
+ {t:'teach',kana:['サ','シ','ス','セ','ソ']},
+ {t:'teach',kana:['タ','チ','ツ','テ','ト']},
+ {t:'teach',kana:['ナ','ニ','ヌ','ネ','ノ']},
+ NI('Wait. I think you can read my name now. ニコ. Nico!'),
+ K('Two more things. Tenten and maru work in katakana too: ギ is gi, ド is do. And katakana has a long bar, ー, that stretches the sound before it. ケーキ is "kēki". Cake.'),
+ {t:'words',ids:['アイス','ケーキ','ノート','ネクタイ','ココア','チーズ','ギター','ドア','スキー','セーター']},
+ NI('Now my crates. Help me label them before the market opens.'),
+ ASK('nico','This crate is cold and sweet.','What should the label say?',[['{アイス}',1,'Ice cream! Sold.'],['{ギター}',0,'A cold guitar? It would never stay in tune.'],['{ドア}',0,'A door. Cold, sure. Sweet, no.']]),
+ ASK('nico','This one smells like hot chocolate.','What should the label say?',[['{ココア}',1,'Cocoa. The sailors will riot if it runs out.'],['{チーズ}',0,'Cheese-flavored hot chocolate? No.'],['{ノート}',0,'A notebook. Smells like paper, not chocolate.']]),
+ ASK('nico','And I saved a {ケーキ} for Hana.','What did Nico save?',[['cake',1,'Right! The long bar makes a long vowel: kēki.'],['key',0,'Key is かぎ. Look at the bar ー.'],['skiing',0,'Skiing is スキー.']]),
+ N('The fog that followed the ship has not left. It sits low over the water, and it is hissing.'),
+ NI('That\'s the fog that ate my labels! It followed us here!'),
+ {t:'battle',name:'Sea-fog Damari',hp:10,pool:[7]},
+ N('The fog tears apart in the wind. Along the dock, twenty-five new lanterns light up, each painted with a sharp katakana letter.'),
+ {t:'item',name:'ココア from Nico',desc:'A tin of cocoa. Nico says it is a thank-you and also a bribe.'},
+ {t:'chapterEnd',ch:7},
+
+ {t:'chapter',ch:8,title:'Names from Far Away'},
+ {t:'scene',jp:'ふね',en:'Nico\'s ship'},
+ N('Nico\'s ship needs three days of repairs, and Nico has a lot of cargo.'),
+ K('The last katakana. H, M, Y, R, W, and ン. Watch ソ and ン: they look alike. ソ falls from the top. ン rises from the bottom.'),
+ {t:'teach',kana:['ハ','ヒ','フ','ヘ','ホ']},
+ {t:'teach',kana:['マ','ミ','ム','メ','モ']},
+ {t:'teach',kana:['ヤ','ユ','ヨ']},
+ {t:'teach',kana:['ラ','リ','ル','レ','ロ']},
+ {t:'teach',kana:['ワ','ヲ','ン']},
+ {t:'words',ids:['パン','カメラ','メロン','トマト','バナナ','ホテル','ラジオ','テレビ','コーヒー','ペン','ミルク','レモン']},
+ NI('{コーヒー}! Finally, someone who can read my coffee sacks.'),
+ SO('What\'s a {テレビ}? Can you eat it?'),
+ ASK('nico','Tell Sora what it is.','テレビ is a…',[['television',1,'A box with moving pictures inside. No, Sora, you cannot eat it.'],['telephone',0,'Close! A phone is でんわ. テレビ is TV.'],['tomato',0,'Tomato is トマト.']]),
+ ASK('sora','Then I want the yellow one. The long, curved fruit.','Which crate?',[['{バナナ}',1,'Ba-na-na. It even sounds yellow.'],['{メロン}',0,'A melon is round, silly.'],['{レモン}',0,'Yellow, yes. Curved, no. Sour, very.']]),
+ NI('Every sailor writes their name in katakana when they reach a Japanese port. Foreign names always go in katakana. What\'s yours?'),
+ NI('Japanese has no lone consonants except ン, so names stretch into beats. "Sam" becomes サム, sa-mu. "Anna" becomes アンナ.'),
+ {t:'myname'},
+ NI('{$me}! Good to meet you properly, {$me}.'),
+ H('{わたし} {no} {なまえ} {wa} {はな} {です}. Now you. Introduce yourself to Nico.'),
+ {t:'order',prompt:'Say "My name is …" with your own name.',tiles:['わたし','no','なまえ','wa','$me','です'],extra:['ねこ'],en:'My name is …'},
+ N('That night the sea fog returns one last time. It is bigger now. It has been feeding on every faded label between here and the far shore.'),
+ NI('It wants the names! Every name on my ship!'),
+ D('…{$me}!'),
+ K('Your spirit friend will hold the lanterns steady. You speak.'),
+ {t:'battle',name:'The Fog of Names',hp:16,pool:[6,7,8],boss:true},
+ N('The fog breaks into a thousand faded letters. They drift onto the lanterns, and the lanterns write them back, sharp and bright. One hundred and seventeen lanterns burn over Hoshimura.'),
+ NI('My labels are back! Every crate! {ありがとう}, {$me}!'),
+ {t:'item',name:'Nico\'s compass',desc:'It points toward places full of words you have not learned yet.'},
+ H('You know what comes next, right? Kanji. Thousands of them.'),
+ SO('And the tiny letters! Like the little ゃ in "kya". Nico says there are small ones hiding everywhere.'),
+ K('Hmph. Tomorrow. Tonight, {おやすみ}.'),
+ {t:'chapterEnd',ch:8},
+
+ {t:'chapter',ch:9,title:'The Picture Stones'},
+ {t:'scene',jp:'じんじゃ',en:'The shrine'},
+ N('Winter returns. Nico has sailed on, the harbor is quiet, and snow covers the mountain path.'),
+ D('{$me}… {$me}!'),
+ H('Your spirit friend wants to show you something. Up at the shrine, I think.'),
+ N('Behind the shrine, half buried in snow, stand old stones carved with shapes that are neither hiragana nor katakana. They look like tiny pictures.'),
+ K('Kanji. The third writing system, and the oldest. Hiragana and katakana are sounds. Kanji are meanings. Each one is a word, or a piece of one.'),
+ K('Many began as pictures. Look: {@山}. Three peaks. Mountain. You already know how to say it: やま.'),
+ K('Most kanji have two kinds of reading. A Japanese reading, for the word on its own, and a Chinese reading, used when kanji team up. Dictionaries write the Chinese one in katakana. Learn the first. The second will find you.'),
+ {t:'teach',kana:['山','川','木','日','月']},
+ SO('That one\'s the sun! {@日}! And that\'s the moon, {@月}! These are easy. They\'re just drawings!'),
+ K('Some are. Wait until you meet the ones that are not.'),
+ H('{@日} also means "day". And it\'s the first half of {日本}, Japan. Literally "the sun\'s origin".'),
+ {t:'words',ids:['日本','日本人']},
+ ASK('sora','Okay. Test. Which stone is the river?','',[['{@川}',1,'Three lines of water. Too easy.'],['{@山}',0,'That\'s the mountain! Look for flowing lines.'],['{@木}',0,'That\'s a tree. Rivers don\'t have branches.']]),
+ N('Further along, the stones are cracked and blackened, as if something once burned them.'),
+ K('Fire and water. And the shapes of a person.'),
+ {t:'teach',kana:['火','水','人','口','目']},
+ {t:'words',ids:['火山']},
+ K('{火山}. Fire mountain. A volcano. Kanji build words the way you build a wall: brick on brick.'),
+ ASK('kuma','A {@人} has two of these: {@目}.','What are they?',[['eyes',1,'Good. Two eyes, one mouth, {@口}. Most of the time.'],['mouths',0,'Mouth is 口, the plain square. Look again.'],['mountains',0,'Two mountains on a face would be a problem.']]),
+ ASK('kuma','{@火}.','What does this kanji mean?',[['fire',1,'Sparks on both sides. Good.'],['water',0,'Water is 水, splitting around a rock.'],['person',0,'Person is 人, two walking legs.']]),
+ K('Two more. {@大} is a person stretching their arms wide: big. {@小} is a tiny figure with a dot on each side: small.'),
+ {t:'teach',kana:['大','小']},
+ K('Some kanji wear a hiragana tail, called okurigana. ちいさい is written {小さい}. おおきい is written {大きい}. The kanji carries the meaning. The tail carries the grammar.'),
+ {t:'words',ids:['大きい','小さい','大人']},
+ H('And {大人} means adult. "Big person." But it\'s read おとな, which makes no sense at all. Some kanji words just are like that.'),
+ N('The snow falls harder. Between the stones, it shifts and gathers into shapes. Pictures. Then the pictures begin to move.'),
+ SO('The stones are coming alive! Is that a snow Damari?'),
+ K('An old guardian. It wants to know if you are worthy of the stones. Show it you can read.'),
+ {t:'battle',name:'Stone guardian',hp:10,pool:[9]},
+ N('The guardian bows and scatters into flakes. Twelve new lanterns light along the shrine stones. On each one, a kanji.'),
+ {t:'item',name:'Rubbing of 山',desc:'Sora pressed paper against the oldest stone and rubbed charcoal across it. The mountain came out perfect.'},
+ {t:'chapterEnd',ch:9},
+
+ {t:'chapter',ch:10,title:'One to Ten'},
+ {t:'scene',jp:'まち',en:'The town'},
+ N('Spring again. The village is getting ready for its second Lantern Festival, and Kuma-san has to count everything.'),
+ K('Numbers. The friendliest kanji of all. One line. Two lines. Three lines.'),
+ {t:'teach',kana:['一','二','三','四','五']},
+ K('Two readings to watch: {@九} is きゅう and {@十} is じゅう. A small ゅ glues onto the sound before it: き plus small ゅ is "kyu". You saw small letters on Nico\'s name board.'),
+ {t:'teach',kana:['六','七','八','九','十']},
+ H('Festival list! Kuma-san wrote the whole thing in kanji, of course.'),
+ ASK('hana','Lanterns from the market: {@三} boxes.','How many boxes?',[['three',1,'Three. Easy.'],['two',0,'二 has two lines. Count again.'],['four',0,'Four is 四, the box with curtains.']]),
+ ASK('hana','Candles: {@八} boxes.','How many boxes?',[['eight',1,'Two strokes spreading apart: eight.'],['six',0,'Six is 六, the figure in a hat.'],['nine',0,'Nine is 九.']]),
+ ASK('hana','Helpers needed: {@十}.','How many helpers?',[['ten',1,'A cross. Ten. We\'ll need more than that.'],['seven',0,'Seven is 七, the cross with a hooked tail.'],['one',0,'One is 一, a single line.']]),
+ K('Counting people is special. {一人} is ひとり, one person. {二人} is ふたり. After that it behaves: {十人}, じゅうにん, ten people.'),
+ {t:'words',ids:['一人','二人','十人','三日月']},
+ SO('{三日月}! The "third-day moon"! That\'s the skinny one!'),
+ N('That evening, Sora drags you to the village gate. The old wooden sign above it is so weathered that nobody can read it anymore.'),
+ SO('Kuma-san says this is the village\'s real name. In kanji. Nobody remembers how to write it.'),
+ K('Two kanji. Star, then village. You need both.'),
+ {t:'teach',kana:['星','村']},
+ K('{@星}: the sun {@日} on top, and under it a sprout being born. A star is a newborn sun. {@村}: a tree {@木} beside a hand measuring land. A village among the trees.'),
+ {t:'order',prompt:'Put the village name back together: Star Village.',tiles:['@星','@村'],extra:['@山','@川'],en:'Hoshimura',hint:'Star first, then village.'},
+ {t:'words',ids:['星村','村人']},
+ N('You paint 星村 onto a fresh board, and Sora hangs it over the gate. In the dusk, the two kanji glow faintly, the way the lanterns do.'),
+ H('{星村}. Hoshimura. It\'s been so long since anyone could read that.'),
+ N('Then the glow flickers. A cold wind pours down from the mountain, and every number on Kuma-san\'s festival list begins to blur.'),
+ K('Another echo. It has been hiding in the stones all winter. Count it down.'),
+ {t:'battle',name:'Counting echo',hp:14,pool:[9,10],boss:true},
+ N('The echo scatters into snowflakes and is gone. Twelve more lanterns light, and the festival begins: one hundred and forty-one lanterns over 星村.'),
+ {t:'item',name:'Gate sign',desc:'A spare board with 星村 painted on it, in your own hand.'},
+ D('{$me}. {星村}. {ありがとう}.'),
+ K('Hmph. Twenty-four kanji. Only two thousand to go.'),
+ H('Kuma-san!'),
+ SO('{おやすみ}, {$me}!'),
+ {t:'chapterEnd',ch:10},
+
+ {t:'chapter',ch:11,title:'Mochi\'s Kittens'},
+ {t:'scene',jp:'やどや',en:'The inn'},
+ N('Summer. Something is squeaking under the porch of the inn.'),
+ H('Come quick! Mochi had kittens! Three of them!'),
+ N('Three tiny balls of fur tumble over each other. And above the porch, three new lanterns have appeared, hanging under the big ones. They are small. Very small.'),
+ K('Hmph. Little ones. Small や, ゆ and よ. They hang off the sound before them and squeeze into it. き plus a small ゃ is not "ki-ya". It is one beat: "kya".'),
+ K('Watch the size. A full-size や is its own beat. A small ゃ is a passenger.'),
+ {t:'teach',rule:1,kana:['きゃ','きゅ','きょ','しゃ','しゅ','しょ']},
+ {t:'teach',rule:1,kana:['ちゃ','ちゅ','ちょ','にゃ','にゅ','にょ']},
+ SO('Wait. What does a cat say in Japanese? {にゃー}! Nya! It\'s right there in the letters!'),
+ {t:'words',ids:['にゃー','おちゃ','しゃしん','きょう','きゅうり']},
+ H('The kittens need names. Sora, you can pick the first one.'),
+ ASK('sora','The orange one is the color of tea. So her name is…','Which word means "tea"?',[['{おちゃ}',1,'Ocha! Her name is Ocha now. Hello, Ocha.'],['{しゃしん}',0,'しゃしん is a photo. Weird name for a cat.'],['{きょう}',0,'きょう means today. "Today" the cat? No.']]),
+ K('More pairs. The same trick works after any i-sound.'),
+ {t:'teach',rule:1,kana:['ひゃ','ひゅ','ひょ','みゃ','みゅ','みょ','りゃ','りゅ','りょ']},
+ {t:'teach',rule:1,kana:['ぎゃ','ぎゅ','ぎょ','じゃ','じゅ','じょ']},
+ {t:'teach',rule:1,kana:['びゃ','びゅ','びょ','ぴゃ','ぴゅ','ぴょ']},
+ {t:'words',ids:['ひゃく','りょこう','でんしゃ','じしょ','びょういん','びよういん']},
+ H('Careful with those last two. {びょういん} is a hospital. {びよういん} is a hair salon. Miss one small ょ and you get a very different visit.'),
+ ASK('hana','Mochi has a thorn in her paw. We should take her to the…','Listen. Where does Hana want to go?',[['{びょういん}',1,'The animal hospital. Not the salon, thank you.'],['{びよういん}',0,'The hair salon? Mochi does not need a trim. Listen for the squeezed "byo".']],'びょういん'),
+ N('That night the kittens won\'t stop crying. And under the porch, something else is crying with them, in a thin, squashed little voice.'),
+ K('An echo. A small one. It squeezes sounds together where they do not belong.'),
+ {t:'battle',name:'Squeaky echo',hp:12,pool:[11]},
+ N('The echo pops like a soap bubble. Thirty-three small lanterns light up, each one tucked under a bigger one like a kitten under its mother.'),
+ {t:'item',name:'Kitten bell',desc:'A tiny bell from Ocha\'s collar. It rings "chiri chiri".'},
+ {t:'chapterEnd',ch:11},
+
+ {t:'chapter',ch:12,title:'A Letter to Nico'},
+ {t:'scene',jp:'ゆうびんきょく',en:'The post office'},
+ N('Autumn. Hana wants to write a letter to Nico. Sora wants to draw on it. Kuma-san wants everyone to stop shouting.'),
+ K('One last small letter. The smallest trouble of all.'),
+ {t:'teach',kana:['っ'],nocheck:1},
+ {t:'words',ids:['おと','おっと','きって','がっこう','きっぷ','ざっし','いっしょ','ちょっと']},
+ K('Hear the difference. {おと} is "sound". {おっと} is "husband". The small っ is a breath held for one beat.'),
+ ASK('sora','We need a stamp for the letter!','Listen. Which one is "stamp"?',[['{きって}',1,'Kit-te. With the little pause. Good.'],['きて',0,'きて means "come here". You can\'t stick that on an envelope.']],'きって'),
+ ASK('hana','Guess what? Saki finally found a…','Listen. What did Saki find?',[['{おっと}',1,'A husband! The fishmonger from the next village.'],['{おと}',0,'A sound? No. Listen for the pause before the t.']],'おっと'),
+ N('Hana\'s grandmother shuffles in, leaning on an umbrella.'),
+ BA('{かさ}! I remember it now. I say it twice every morning, just in case.'),
+ K('In hiragana, long vowels get no bar. You add the vowel instead. {おばさん} is aunt. {おばあさん}, with a long あ, is grandmother.'),
+ {t:'words',ids:['おばあさん','おばさん','おかあさん']},
+ ASK('baa','And who am I, young one?','Listen.',[['{おばあさん}',1,'Grandmother. Don\'t you forget it.'],['{おばさん}',0,'Aunt? Flattering. But I am much older than that.']],'おばあさん'),
+ K('Katakana plays the same tricks: small ャ ュ ョ, small ッ, and the long bar.'),
+ {t:'words',ids:['シャツ','ジュース','チョコ','コップ','ベッド']},
+ SO('Let\'s send Nico a present! {ジュース}! No, {チョコ}!'),
+ H('{ちょっと}… Sora, chocolate melts on a ship.'),
+ K('When you like something, mark it with {ga}. {おちゃ} {ga} {すき} {です}. Literally "tea is liked". That is how you say "I like tea".'),
+ {t:'words',ids:['ga']},
+ {t:'order',prompt:'Write to Nico: "I like cocoa."',tiles:['ココア','ga','すき','です'],extra:['ねこ'],en:'I like cocoa.',hint:'Thing, が, すき, です.'},
+ N('The letter goes into an envelope with a {しゃしん} of the kittens and a pressed flower from Hana.'),
+ N('But when Kuma-san opens the drawer for a {きって}, the paper on the desk goes white. A gust of silence rolls out of the stamp drawer. The last echo has been sleeping there all along.'),
+ K('Of course. Take it on, then. Everything since the very first vowel.'),
+ {t:'battle',name:'Echo in the stamp drawer',hp:18,pool:[1,2,3,4,5,6,7,8,9,10,11,12],boss:true},
+ N('The echo dissolves. On the porch, one last tiny lantern lights up: っ, the little pause. All one hundred and seventy-five lanterns of Hoshimura glow at once.'),
+ {t:'item',name:'Nico\'s reply',desc:'Three weeks later, a postcard: a photo of a faraway harbor, and your name in Nico\'s careful katakana.'},
+ H('When you washed up by the river, you couldn\'t even say こんにちは.'),
+ SO('And now you can read signs, menus, letters, AND cat!'),
+ D('{$me}… {いっしょ}.'),
+ K('Hmph. {いい}.'),
+ {t:'end',title:'Every small letter in its place',eyebrow:'The end of the small kana chapters'}
+];
+
+/* ---------- state ---------- */
+const KEY='hoshimura-save-v1';
+const fresh=()=>({ptr:0,kana:[],words:[],m:{},xp:0,hearts:5,items:[],settings:{hints:'auto',voice:true},spirit:null,me:null,meRo:'',newKana:[]});
+let state=fresh();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.ptr==='number')return Object.assign(fresh(),s)}catch(e){}return null}
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const sample=(a,n)=>shuffle(a).slice(0,n);
+const mast=k=>state.m[k]||0;
+function bump(k,d){state.m[k]=Math.max(0,Math.min(5,mast(k)+d))}
+const lvl=()=>1+Math.floor(state.xp/200);
+function norm(s){return String(s).toLowerCase().normalize('NFKD').replace(/[^a-z]/g,'')
+  .replace(/shi/g,'si').replace(/chi/g,'ti').replace(/tsu/g,'tu').replace(/fu/g,'hu').replace(/ji/g,'zi')
+  .replace(/sh(?=[auo])/g,'sy').replace(/ch(?=[auo])/g,'ty').replace(/j(?=[auo])/g,'zy').replace(/m(?=[pbm])/g,'n').replace(/nn/g,'n').replace(/wo/g,'o').replace(/ou/g,'o').replace(/([aeiou])\1+/g,'$1')}
+function pickW(arr,wf){let t=0;const ws=arr.map(x=>{const w=wf(x);t+=w;return w});let r=Math.random()*t;for(let i=0;i<arr.length;i++){r-=ws[i];if(r<=0)return arr[i]}return arr[arr.length-1]}
+
+/* speech */
+let jaVoice=null;
+function findVoice(){try{const vs=speechSynthesis.getVoices();jaVoice=vs.find(v=>/^ja/i.test(v.lang))||null}catch(e){}}
+if('speechSynthesis' in window){findVoice();try{speechSynthesis.onvoiceschanged=findVoice}catch(e){}}
+function speak(text){
+  if(!state.settings.voice||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.8;speechSynthesis.speak(u)}catch(e){}
+}
+const canListen=()=>state.settings.voice&&!!jaVoice;
+
+/* rich text */
+function hintOn(v){const h=state.settings.hints;if(h==='always')return true;if(h==='off')return false;
+  if(v.kanji)return !state.kana.includes(v.jp)||mast('k:'+v.jp)<3;
+  return !state.words.includes(v.id)||mast('w:'+v.id)<(v.chunk?4:3)}
+function V(id){
+  if(id==='$me')return{id,jp:state.me||'?',ro:state.meRo||'',en:'your name',me:1};
+  if(id==='$name')return VMAP[state.spirit]||VMAP['ゆき'];
+  if(id[0]==='@'){const x=KMAP[id.slice(1)];return x&&{id,jp:x.k,kana:x.kana,ro:x.r,en:x.en,kanji:1}}
+  return VMAP[id];
+}
+const keyOf=id=>id[0]==='@'?'k:'+id.slice(1):'w:'+id;
+function chip(id){
+  const v=V(id);if(!v)return esc(id);
+  if(v.me)return `<span class="w">${state.settings.hints==='off'?esc(v.jp):`<ruby>${esc(v.jp)}<rt>${esc(v.ro)}</rt></ruby>`}</span>`;
+  const inner=hintOn(v)?`<ruby>${v.jp}<rt>${esc(rtOf(v))}</rt></ruby>`:v.jp;
+  return `<button type="button" class="w" ${v.kanji?`data-k="${v.jp}"`:`data-w="${esc(v.id)}"`} aria-label="${esc(v.jp+' '+v.ro+', '+v.en)}">${inner}</button>`;
+}
+const rich=s=>esc(s).replace(/\{([^}]+)\}/g,(_,id)=>chip(id));
+function npcName(who){
+  const n=NPC[who];if(!n)return '';
+  if(who==='damari'&&state.spirit){const v=VMAP[state.spirit];return `<ruby>${v.jp}<rt>${esc(v.ro)}</rt></ruby>`}
+  if(n.kana&&[...n.kana].every(c=>state.kana.includes(c))){return state.settings.hints==='off'?n.kana:`<ruby>${n.kana}<rt>${esc(n.en)}</rt></ruby>`}
+  return esc(n.en);
+}
+
+/* ---------- UI chrome ---------- */
+const log=$('log'),cont=$('cont');
+function renderTop(){
+  $('hearts').innerHTML=Array.from({length:5},(_,i)=>`<span class="${i<state.hearts?'':'gone'}">♥</span>`).join('');
+  $('lvl').textContent=`Lv ${lvl()} · ${state.xp} xp`;
+  $('bPractice').disabled=state.kana.length<5;
+  $('bPractice').title=state.kana.length<5?'Learn your first kana to unlock practice':'';
+}
+function renderLanterns(){
+  $('string').innerHTML=SETS.map(g=>{const ks=KANA.filter(k=>k.set===g.id);const n=ks.filter(k=>state.kana.includes(k.k)).length;
+    if(g.id!=='h'&&!n)return '';
+    return `<div class="glabel">${g.jp} · ${g.en} · ${n} of ${ks.length}</div><div class="string">${ks.map(k=>{const lit=state.kana.includes(k.k);const isNew=state.newKana.includes(k.k);
+    return `<button type="button" class="lan${lit?' lit':''}${isNew?' new':''}${k.k.length>1?' two':''}" style="--g:${mast('k:'+k.k)}" data-k="${k.k}" aria-label="${lit?k.k+' '+k.r:'Unlit lantern'}" ${lit?'':'tabindex="-1"'}>${lit?k.k:''}</button>`}).join('')}</div>`}).join('');
+  $('string').classList.toggle('compact',state.kana.length>46);
+  state.newKana=[];
+  $('litCount').textContent=`${state.kana.length} lanterns lit · ${state.words.length} words known`;
+}
+function setSign(jp,en){$('signJp').textContent=jp;$('signEn').textContent=en}
+function inspectWord(id){const v=VMAP[id];if(!v)return;speak(sayOf(v));
+  $('insp').innerHTML=`<b>${v.jp}</b>${v.kana?' · '+v.kana:''} · ${esc(v.ro)} · ${esc(v.en)}${v.part?' <em>(particle)</em>':''}`}
+function inspectKana(k){const x=KMAP[k];if(!x)return;speak(sayK(x));
+  $('insp').innerHTML=x.set==='j'?`<b>${k}</b> · ${x.kana} ${x.r} · ${esc(x.en)} · ${esc(x.m)}`:`<b>${k}</b> · ${x.r} · ${esc(x.m)}`}
+document.addEventListener('click',e=>{
+  const w=e.target.closest('.w');if(w){w.dataset.k?inspectKana(w.dataset.k):inspectWord(w.dataset.w);return}
+  const l=e.target.closest('.lan.lit');if(l){inspectKana(l.dataset.k);return}
+  const s=e.target.closest('[data-say]');if(s){speak(s.dataset.say)}
+});
+function add(html,cls='line'){const d=document.createElement('div');d.className=cls;d.innerHTML=html;log.appendChild(d);
+  requestAnimationFrame(()=>d.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));return d}
+function addSay(who,text){return add(`<div class="who">${npcName(who)}</div><p>${rich(text)}</p>`,'line say')}
+function addNar(text){return add(`<p>${rich(text)}</p>`,'line nar')}
+function addYou(html){return add(`<div class="who">You</div><p>${html}</p>`,'line say you')}
+function waitContinue(label='Continue'){cont.textContent=label;cont.hidden=false;$('kbd').hidden=false}
+cont.addEventListener('click',()=>{cont.hidden=true;$('kbd').hidden=true;advance()});
+document.addEventListener('keydown',e=>{
+  if(!$('ov').hidden){if(e.key==='Escape')closeOv();return}
+  if((e.key==='Enter'||e.key===' ')&&!cont.hidden&&!/INPUT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();cont.click()}
+});
+
+/* ---------- engine ---------- */
+function advance(){state.ptr++;save();run()}
+function run(){
+  renderTop();
+  const st=SCRIPT[state.ptr];if(!st)return;
+  ({chapter:doChapter,scene:doScene,nar:s=>{addNar(s.text);waitContinue()},say:s=>{addSay(s.who,s.text);waitContinue()},
+    words:doWords,teach:doTeach,ask:doAsk,order:doOrder,battle:doBattle,item:doItem,chapterEnd:doChapterEnd,name:doName,myname:doMyName,end:doEnd})[st.t](st);
+}
+function doChapter(s){log.innerHTML='';add(`<div class="n">Chapter ${s.ch} of ${TOTAL}</div><h2>${esc(s.title)}</h2>`,'chap');advance()}
+function doScene(s){setSign(s.jp,s.en);add(`<p class="eyebrow">${esc(s.en)} · ${s.jp}</p>`,'line');advance()}
+function doItem(s){state.items.push({name:s.name,desc:s.desc});add(`<div class="card"><span class="eyebrow">Received</span><h3>${rich(s.name)}</h3><p style="margin:0">${esc(s.desc)}</p></div>`);waitContinue()}
+
+function doWords(s){
+  const ws=s.ids.map(id=>VMAP[id]);
+  const c=add(`<div class="card"><span class="eyebrow">New words · tap a card to hear it</span>
+    <div class="words">${ws.map(v=>`<button type="button" class="wc" data-say="${sayOf(v)}"><b>${v.jp}</b><span>${v.kana?v.kana+' · ':''}${esc(v.ro)}</span>${esc(v.en)}${v.chunk?'<span class="tag">set phrase</span>':''}${v.part?'<span class="tag">particle</span>':''}</button>`).join('')}</div></div>`);
+  ws.forEach(v=>{if(!state.words.includes(v.id))state.words.push(v.id)});
+  renderLanterns();waitContinue('Got them');
+}
+
+function doTeach(s){
+  const host=add('<div class="card"></div>').firstElementChild;
+  let i=0;
+  const card=()=>{
+    if(s.rule){const maru=s.kana[0]==='ぱ',sm=KMAP[s.kana[0]].set==='s';
+      host.innerHTML=`<span class="eyebrow">New rule: ${sm?'small ゃ ゅ ょ':maru?'maru ゜':'tenten ゛'}</span>
+        <div class="grid50" ${sm?'style="grid-template-columns:repeat(3,minmax(0,1fr))"':''}>${s.kana.map(c=>{const x=KMAP[c];return `<button type="button" class="kc" data-say="${c}"><span>${sm?x.base+' + '+c[1]:x.base+' →'}</span><b>${c}</b><span>${x.r}</span></button>`}).join('')}</div>
+        <p class="mn">${sm?'Two letters, one beat. The small letter melts into the sound before it.':maru?'A small circle in the corner turns h into p.':'Two small drops in the corner make the sound heavier.'} Tap each one to hear it.</p>
+        <div class="row"><button type="button" class="btn primary" id="tNext">Check yourself</button></div>`;
+      host.querySelector('#tNext').onclick=check;host.querySelector('#tNext').focus({preventScroll:true});speak(s.kana.join('、'));return}
+    const x=KMAP[s.kana[i]];
+    const kj=x.set==='j';
+    host.innerHTML=`<span class="eyebrow">${kj?'New kanji':'New sound'} ${i+1} of ${s.kana.length}</span>
+      <div class="big" aria-hidden="true">${x.k}</div><div class="ro">${kj?esc(x.en):x.r}</div>${kj?`<p class="mn" style="color:var(--ink)">Read <b style="font:600 22px var(--f-kana)">${x.kana}</b> ${x.r}. In compounds often <b style="font:600 20px var(--f-kana)">${x.on}</b> ${x.onr}.</p>`:''}${x.twin?`<p class="eyebrow" style="text-align:center;margin:0">Hiragana twin: <b style="font-family:var(--f-kana);font-size:20px;color:var(--ink)">${x.twin}</b></p>`:''}<p class="mn">${esc(x.m)}</p>
+      <div class="row"><button type="button" class="btn" data-say="${sayK(x)}">Hear it</button><button type="button" class="btn primary" id="tNext">${i<s.kana.length-1?(kj?'Next kanji':'Next sound'):s.nocheck?'Got it':'Check yourself'}</button></div>`;
+    speak(sayK(x));
+    host.querySelector('#tNext').onclick=()=>{i++;i<s.kana.length?card():s.nocheck?finish():check()};
+    host.querySelector('#tNext').focus({preventScroll:true});
+  };
+  let queue;
+  const check=()=>{queue=shuffle(s.kana);ask1()};
+  const ask1=()=>{
+    if(!queue.length){finish();return}
+    const k=queue[0],x=KMAP[k];
+    const lab=z=>KMAP[z].set==='j'?KMAP[z].en:KMAP[z].r;const xr=lab(k);
+    const pool=[...new Set([...s.kana,...state.kana])].filter(z=>z!==k&&scriptOf(KMAP[z])===scriptOf(x));
+    const opts=shuffle([xr,...sample([...new Set(pool.map(lab))].filter(r=>r!==xr),3)]);
+    host.innerHTML=`<span class="eyebrow">Quick check · ${queue.length} to go${x.set==='j'?' · what does it mean?':''}</span><div class="big">${k}</div>
+      <div class="opts">${opts.map(o=>`<button type="button" class="opt">${esc(o)}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+    host.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const ok=b.textContent===xr;const fb=host.querySelector('.fb');
+      host.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(o.textContent===xr)o.classList.add('ok')});
+      speak(sayK(x));
+      if(ok){fb.className='fb ok';fb.textContent=`Yes, ${k} is ${xr}.`;queue.shift();setTimeout(ask1,750)}
+      else{b.classList.add('bad');fb.className='fb bad';fb.textContent=`${k} is ${xr}. It will come back around.`;queue.push(queue.shift());
+        const nb=document.createElement('button');nb.className='btn';nb.type='button';nb.textContent='Next';nb.onclick=ask1;host.appendChild(nb);nb.focus({preventScroll:true})}
+    });
+  };
+  const finish=()=>{
+    s.kana.forEach(k=>{if(!state.kana.includes(k)){state.kana.push(k);state.newKana.push(k)}if(mast('k:'+k)<1)state.m['k:'+k]=1});
+    state.xp+=s.kana.length*5;
+    host.innerHTML=`<span class="eyebrow">Lanterns lit</span><div class="big word">${s.kana.join(' ')}</div><p class="mn">${s.kana.length} new ${KMAP[s.kana[0]].set==='j'?'kanji':'sounds'}. Tap any lit lantern above to hear it again.</p>`;
+    renderLanterns();renderTop();waitContinue();
+  };
+  card();
+}
+
+function doAsk(s){
+  if(s.text)addSay(s.who,s.text);
+  if(s.say)setTimeout(()=>speak(s.say),300);
+  const c=add(`<div class="card">${s.q?`<span class="eyebrow">${rich(s.q)}</span>`:''}${s.say?`<button type="button" class="ear" data-say="${s.say}">Hear it</button>`:''}<div class="opts">${s.opts.map((o,i)=>`<button type="button" class="opt${/\{/.test(o.l)?' jp':''}" data-i="${i}">${rich(o.l).replace(/<button[^>]*>|<\/button>/g,'')}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`).firstElementChild;
+  c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const o=s.opts[+b.dataset.i];const fb=c.querySelector('.fb');
+    const ids=[...o.l.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]);
+    ids.forEach(id=>{const v=V(id);if(v)speak(sayOf(v))});
+    if(o.ok){
+      c.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('ok');
+      ids.forEach(id=>bump(keyOf(id),1));state.xp+=5;
+      c.remove();addYou(rich(o.l));if(o.fb)addSay(s.who,o.fb);waitContinue();
+    }else{
+      b.disabled=true;b.classList.add('bad');fb.className='fb bad';fb.textContent=o.fb||'Not quite. Try another.';
+      s.opts.filter(x=>x.ok).forEach(x=>[...x.l.matchAll(/\{([^}]+)\}/g)].forEach(m=>bump(keyOf(m[1]),-1)));
+    }
+  });
+}
+
+function doOrder(s){
+  const all=shuffle([...s.tiles,...(s.extra||[])]);
+  const c=add(`<div class="card"><span class="eyebrow">Build the sentence</span><h3>${esc(s.prompt)}</h3>
+    <div class="tiles ans" id="oAns" aria-label="Your sentence"></div><div class="tiles" id="oBank"></div>
+    <div class="fb" aria-live="polite"></div><div class="row"><button type="button" class="btn" id="oClear">Clear</button><button type="button" class="btn primary" id="oCheck">Check</button></div></div>`).firstElementChild;
+  let picked=[];
+  const tileHtml=(id,i,where)=>{const v=V(id);return `<button type="button" class="tile" data-i="${i}" data-where="${where}">${hintOn(v)?`<ruby>${v.jp}<rt>${esc(rtOf(v))}</rt></ruby>`:v.jp}</button>`};
+  const draw=()=>{
+    c.querySelector('#oAns').innerHTML=picked.map(i=>tileHtml(all[i],i,'ans')).join('');
+    c.querySelector('#oBank').innerHTML=all.map((id,i)=>picked.includes(i)?'':tileHtml(id,i,'bank')).join('');
+    c.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const i=+t.dataset.i;
+      if(t.dataset.where==='bank'){picked.push(i);speak(sayOf(V(all[i])))}else picked=picked.filter(x=>x!==i);draw()});
+  };
+  draw();
+  c.querySelector('#oClear').onclick=()=>{picked=[];draw()};
+  c.querySelector('#oCheck').onclick=()=>{
+    const fb=c.querySelector('.fb');const got=picked.map(i=>all[i]).join(' ');
+    if(got===s.tiles.join(' ')){
+      speak(s.tiles.map(id=>sayOf(V(id))).join(''));
+      s.tiles.forEach(id=>{if(VMAP[id]||id[0]==='@')bump(keyOf(id),1)});state.xp+=15;
+      c.remove();addYou(s.tiles.map(chip).join(' ')+` <span class="eyebrow">(${esc(s.en)})</span>`);waitContinue();
+    }else{fb.className='fb bad';fb.textContent=s.hint?'Not quite. '+s.hint:picked.length<s.tiles.length?'Not finished yet. Pattern: topic, は, thing, です.':'Not quite. Pattern: topic, は (wa), thing, です.'}
+  };
+}
+
+function doName(s){
+  const c=add(`<div class="card"><span class="eyebrow">The spirit is waiting</span><h3>Give it a name</h3>
+    <div class="opts">${s.opts.map(id=>{const v=VMAP[id];return `<button type="button" class="opt" data-id="${id}"><span style="font:600 24px var(--f-kana)">${v.jp}</span><br><span class="eyebrow">${esc(v.ro)} · ${esc(v.en)}</span></button>`}).join('')}</div></div>`).firstElementChild;
+  c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{state.spirit=b.dataset.id;const v=VMAP[state.spirit];speak(v.jp);c.remove();
+    addYou(`${chip(v.id)}. Your name is ${chip(v.id)}.`);waitContinue()});
+}
+
+function doMyName(){
+  const rows=GRID_K.concat(GRID_D.map(r=>[...r].map(toKata).join('')));
+  const extra=['ー','ッ','ャ','ュ','ョ','ァ','ィ','ェ','ォ'];
+  let picked=[];
+  const c=add(`<div class="card"><span class="eyebrow">Write your name in katakana</span><h3>Sound it out, one beat at a time</h3>
+    <p class="mn" style="text-align:left;margin:0">Sam → サム (sa-mu). Anna → アンナ. Eric → エリック: a small ッ doubles the next sound. Joe → ジョー: a small ョ blends into "jo", and ー stretches it. The shaded small letters are only here for names; you will study them later.</p>
+    <div class="tiles ans" id="nAns" aria-label="Your name"></div><div class="fb ok" id="nRo"></div>
+    <div class="kpal" id="nPal">${rows.map(r=>[...r].map(ch=>ch==='_'?'<span></span>':`<button type="button" class="kt" data-c="${ch}" aria-label="${ch} ${RO[ch]}">${ch}</button>`).join('')).join('')}${extra.map(ch=>`<button type="button" class="kt sm" data-c="${ch}">${ch}</button>`).join('')}</div>
+    <div class="row"><button type="button" class="btn" id="nBack">Delete last</button><button type="button" class="btn primary" id="nOk" disabled>That is my name</button></div></div>`).firstElementChild;
+  const draw=()=>{c.querySelector('#nAns').innerHTML=picked.map(ch=>`<span class="tile">${ch}</span>`).join('');
+    c.querySelector('#nRo').textContent=picked.length?romanize(picked):'Tap letters below';c.querySelector('#nOk').disabled=!picked.length};
+  c.querySelector('#nPal').onclick=e=>{const b=e.target.closest('.kt');if(!b||picked.length>=10)return;picked.push(b.dataset.c);if(!b.classList.contains('sm'))speak(b.dataset.c);draw()};
+  c.querySelector('#nBack').onclick=()=>{picked.pop();draw()};
+  c.querySelector('#nOk').onclick=()=>{state.me=picked.join('');state.meRo=romanize(picked);speak(state.me);c.remove();addYou(`${chip('$me')}. That is my name.`);waitContinue()};
+  draw();
+}
+
+function doChapterEnd(s){
+  state.hearts=5;state.xp+=50;renderTop();
+  add(`<div class="card"><span class="eyebrow">Chapter ${s.ch} complete · progress saved in this browser</span>
+    <h3>${state.kana.length} lanterns lit</h3><p style="margin:0">You know ${state.words.length} words. ${s.ch<TOTAL?'Use Practice any time to strengthen weak sounds before the next chapter.':''}</p></div>`);
+  waitContinue(s.ch<TOTAL?'Next chapter':'Continue');
+}
+
+function doEnd(s){
+  add(`<div class="card"><span class="eyebrow">${esc(s.eyebrow||'The end')}</span><h3>${esc(s.title||'Hoshimura is bright')}</h3>
+    <div class="end-stats"><div><b>${state.kana.length}</b><span>characters read</span></div><div><b>${state.words.length}</b><span>words known</span></div><div><b>${lvl()}</b><span>level</span></div></div>
+    <p style="margin:0">Keep the lanterns bright: practice weak sounds until every lantern glows strongly. The glow of each lantern shows how well you know it.</p>
+    <div class="row"><button type="button" class="btn primary" id="eP">Practice at the shrine</button><button type="button" class="btn" id="eR">Start a new journey</button></div></div>`);
+  $('eP').onclick=openPractice;$('eR').onclick=openSettings;
+}
+
+/* ---------- battles ---------- */
+function candidates(pool){
+  const out=[];
+  KANA.forEach(k=>{if(pool.includes(k.ch)&&!k.noq&&state.kana.includes(k.k))out.push({kind:'k',d:k,key:'k:'+k.k})});
+  VOC.forEach(v=>{if(pool.includes(v.ch)&&state.words.includes(v.id))out.push({kind:'w',d:v,key:'w:'+v.id})});
+  return out;
+}
+function makeQ(pool,last){
+  let cs=candidates(pool);if(cs.length>1)cs=cs.filter(c=>c.key!==last);
+  const it=pickW(cs,c=>6-mast(c.key));const m=mast(it.key);
+  const types=['a','b'];if(m>=2)types.push('type');if(canListen()&&!(it.kind==='w'&&it.d.part))types.push('listen');
+  const ty=types[Math.random()*types.length|0];
+  if(it.kind==='k'&&it.d.set==='j'){
+    const x=it.d;const same=KANA.filter(k=>k.set==='j'&&k.k!==x.k);const learned=same.filter(k=>state.kana.includes(k.k));
+    const src=shuffle(learned.length>=3?learned:same);const sE=new Set(),sR=new Set();
+    const disE=src.filter(k=>k.en!==x.en&&!sE.has(k.en)&&sE.add(k.en)).slice(0,3);
+    const disR=src.filter(k=>k.kana!==x.kana&&!sR.has(k.kana)&&sR.add(k.kana)).slice(0,3);
+    const reveal=`${x.k} · ${x.kana} ${x.r} · ${x.en}`;
+    const tys=['a','b','c'];if(m>=2)tys.push('type');const t=tys[Math.random()*tys.length|0];
+    if(t==='a')return{it,q:'The stone shows a kanji. What does it mean?',big:x.k,opts:shuffle([x,...disE]).map(k=>({t:k.en,ok:k===x})),reveal,say:x.kana};
+    if(t==='b')return{it,q:`Which kanji means “${x.en}”?`,opts:shuffle([x,...disE]).map(k=>({t:k.k,jp:1,ok:k===x})),reveal,say:x.kana};
+    if(t==='c')return{it,q:'How is this kanji read on its own?',big:x.k,opts:shuffle([x,...disR]).map(k=>({t:k.kana,jp:1,ok:k===x})),reveal,say:x.kana};
+    return{it,q:'Type the reading of this kanji in romaji.',big:x.k,input:[x.r,x.onr],reveal,say:x.kana};
+  }
+  if(it.kind==='k'){
+    const x=it.d;const same=KANA.filter(k=>k.k!==x.k&&k.r!==x.r&&!k.noq&&scriptOf(k)===scriptOf(x));const learned=same.filter(k=>state.kana.includes(k.k));
+    const seen=new Set();const dis=shuffle(learned.length>=3?learned:same).filter(k=>!seen.has(k.r)&&seen.add(k.r)).slice(0,3);
+    const sn=scriptOf(x)==='k'?'katakana':scriptOf(x)==='s'?'combination':'hiragana';
+    const reveal=`${x.k} is ${x.r}`;
+    if(ty==='a')return{it,q:'The wisp hisses a sound. Which is it?',big:x.k,opts:shuffle([x,...dis]).map(k=>({t:k.r,ok:k===x})),reveal,say:x.k};
+    if(ty==='b')return{it,q:`It whispers “${x.r}”. Which ${sn} is that?`,opts:shuffle([x,...dis]).map(k=>({t:k.k,jp:1,ok:k===x})),reveal,say:x.k};
+    if(ty==='type')return{it,q:'Type the sound of this kana in romaji.',big:x.k,input:[x.r],reveal,say:x.k};
+    return{it,q:'Listen. Which kana did you hear?',listen:x.k,opts:shuffle([x,...dis]).map(k=>({t:k.k,jp:1,ok:k===x})),reveal,say:x.k};
+  }
+  const v=it.d;const others=VOC.filter(o=>o.id!==v.id&&!o.part&&o.en!==v.en);const learned=others.filter(o=>state.words.includes(o.id));
+  const dis=sample(learned.length>=3?learned:others.filter(o=>o.ch<=Math.max(...pool)),3);
+  const reveal=`${v.jp}${v.kana?' · '+v.kana:''} · ${v.ro} · ${v.en}`;const sv=sayOf(v);
+  if(ty==='a')return{it,q:'What does this mean?',big:v.jp,word:1,opts:shuffle([v,...dis]).map(o=>({t:o.en,ok:o===v})),reveal,say:sv};
+  if(ty==='b'&&!v.part)return{it,q:`Which word means “${v.en}”?`,opts:shuffle([v,...dis]).map(o=>({t:o.jp,jp:1,ok:o===v})),reveal,say:sv};
+  if(ty==='listen')return{it,q:'Listen. Which word did you hear?',listen:sv,opts:shuffle([v,...dis]).map(o=>({t:o.jp,jp:1,ok:o===v})),reveal,say:sv};
+  return{it,q:'Read this aloud: type it in romaji.',big:v.jp,word:1,input:[v.ro,...(ALT[v.id]||[])],reveal,say:sv};
+}
+function Battle(host,o,onWin){
+  const max=o.hp;let hp=o.hp,streak=0,last=null,busy=false;
+  if(!o.practice)state.hearts=5;
+  host.innerHTML=`<div class="foe"><div class="wisp ${o.boss?'boss':''} ${o.practice?'dummy':''}" aria-hidden="true"></div>
+    <div><h3>${esc(o.name)}</h3><div class="pips"></div></div></div>
+    <div class="bstat"><span class="bs1"></span><span class="bs2"></span></div><div class="qa"></div>`;
+  const pips=()=>{host.querySelector('.pips').innerHTML=Array.from({length:max},(_,i)=>`<span class="pip ${i<hp?'':'off'}"></span>`).join('');
+    host.querySelector('.bs1').textContent=o.practice?'Practice: no hearts lost':'';
+    host.querySelector('.bs2').textContent=streak>=3?`Streak ${streak} · double damage`:streak?`Streak ${streak}`:'';renderTop()};
+  const qa=host.querySelector('.qa');
+  const next=()=>{
+    busy=false;pips();
+    if(hp<=0){win();return}
+    if(!o.practice&&state.hearts<=0){lose();return}
+    const Q=makeQ(o.pool,last);last=Q.it.key;
+    qa.innerHTML=`<div class="card" style="border:0;padding:8px 0"><p class="qtext">${esc(Q.q)}</p>
+      ${Q.big?`<div class="big ${Q.word?'word':''}">${Q.big}</div>`:''}
+      ${Q.listen?`<button type="button" class="ear" data-say="${Q.listen}">Play again</button>`:''}
+      ${Q.opts?`<div class="opts">${Q.opts.map((x,i)=>`<button type="button" class="opt ${x.jp?'jp':''}" data-i="${i}">${esc(x.t)}</button>`).join('')}</div>`:''}
+      ${Q.input?`<form class="row" id="tf"><input class="typ" id="typ" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Romaji answer" placeholder="romaji"><button class="btn primary" type="submit">Say it</button><button class="btn" type="button" id="idk">I don't know</button></form>`:''}
+      <div class="fb" aria-live="polite"></div></div>`;
+    if(Q.listen)setTimeout(()=>speak(Q.listen),200);
+    if(Q.opts)qa.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(busy)return;const x=Q.opts[+b.dataset.i];
+      qa.querySelectorAll('.opt').forEach((ob,i)=>{ob.disabled=true;if(Q.opts[i].ok)ob.classList.add('ok')});if(!x.ok)b.classList.add('bad');resolve(Q,x.ok)});
+    if(Q.input){const inp=qa.querySelector('#typ');inp.focus({preventScroll:true});
+      qa.querySelector('#tf').onsubmit=e=>{e.preventDefault();if(busy||!inp.value.trim())return;inp.disabled=true;resolve(Q,Q.input.some(a=>norm(a)===norm(inp.value)))};
+      qa.querySelector('#idk').onclick=()=>{if(busy)return;inp.disabled=true;resolve(Q,false)}}
+  };
+  const resolve=(Q,ok)=>{
+    busy=true;speak(Q.say);const fb=qa.querySelector('.fb');
+    if(ok){streak++;const dmg=streak>=3?2:1;hp=Math.max(0,hp-dmg);bump(Q.it.key,1);state.xp+=10;
+      fb.className='fb ok';fb.textContent=`Hit! ${Q.reveal}.`;
+      const w=host.querySelector('.wisp');w.classList.remove('hit');void w.offsetWidth;w.classList.add('hit');
+      pips();setTimeout(next,1000);}
+    else{streak=0;bump(Q.it.key,-1);if(!o.practice)state.hearts--;
+      fb.className='fb bad';fb.textContent=`${Q.reveal}.`;pips();
+      const nb=document.createElement('button');nb.type='button';nb.className='btn';nb.textContent='Next';nb.style.alignSelf='center';nb.onclick=next;
+      qa.firstElementChild.appendChild(nb);nb.focus({preventScroll:true})}
+    save();
+  };
+  const win=()=>{state.xp+=max*5;if(!o.practice)state.hearts=5;renderTop();renderLanterns();save();
+    qa.innerHTML=`<p class="fb ok">${o.practice?'Practice complete.':'The '+esc(o.name.toLowerCase().replace(/^the /,''))+' dissolves into silence.'} +${max*5} xp</p>`;onWin&&onWin()};
+  const lose=()=>{qa.innerHTML=`<p class="fb bad">You run out of breath. Mochi tugs your sleeve and you all retreat to catch your breath.</p>
+    <div class="row"><button type="button" class="btn primary" id="retry">Try again</button></div>`;
+    qa.querySelector('#retry').onclick=()=>{state.hearts=5;Battle(host,o,onWin)};qa.querySelector('#retry').focus({preventScroll:true})};
+  next();
+}
+function doBattle(s){const host=add('<div class="card"></div>').firstElementChild;Battle(host,s,()=>waitContinue())}
+
+/* ---------- overlays ---------- */
+function openOv(html){$('sheet').innerHTML=html;$('ov').hidden=false;const b=$('sheet').querySelector('button');if(b)b.focus()}
+function closeOv(){$('ov').hidden=true;renderTop();renderLanterns()}
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]'))closeOv()});
+const head=t=>`<header><h2>${t}</h2><button type="button" class="btn" data-close>Close</button></header>`;
+
+function openJournal(tab='h'){
+  const dots=k=>`<span class="dots">${Array.from({length:5},(_,i)=>`<i class="${i<mast(k)?'on':''}"></i>`).join('')}</span>`;
+  let body='';
+  const set=SETS.find(g=>g.id===tab);
+  if(set)body=`<div class="grid50" ${set.id==='s'?'style="grid-template-columns:repeat(3,minmax(0,1fr))"':''}>${set.grid.map(r=>(Array.isArray(r)?r:[...r]).map(c=>{if(c==='_')return '<div class="kc empty"></div>';const x=KMAP[c];const has=state.kana.includes(c);
+      return has?`<button type="button" class="kc" data-say="${sayK(x)}" title="${esc(x.m)}"><b>${c}</b><span>${x.set==='j'?esc(x.kana+' · '+x.en):x.r}</span>${dots('k:'+c)}</button>`:`<div class="kc no"><b>?</b><span>&nbsp;</span></div>`}).join('')).join('')}</div>
+      <p class="eyebrow">Dots show how well you know each sound. Practice raises them; mistakes lower them.</p>`;
+  if(tab==='words')body=state.words.length?`<div class="list">${state.words.map(id=>{const v=VMAP[id];return `<div class="li"><div><b>${v.jp}</b> <span class="eyebrow">${v.kana?v.kana+' · ':''}${esc(v.ro)}</span><br>${esc(v.en)}${dots('w:'+id)}</div><button type="button" class="btn" data-say="${sayOf(v)}">Hear</button></div>`}).join('')}</div>`:'<p>No words yet. Hana will teach you your first one in a moment.</p>';
+  if(tab==='items')body=state.items.length?`<div class="list">${state.items.map(i=>`<div class="li"><div><b style="font-family:var(--f-display);font-size:18px">${rich(i.name)}</b><br><span class="eyebrow">${esc(i.desc)}</span></div></div>`).join('')}</div>`:'<p>Your pockets are empty. For now.</p>';
+  openOv(`${head('Journal')}<div class="tabs">${[['h','Hiragana'],['d','Tenten'],['k','Katakana'],['j','Kanji'],['s','Small'],['words','Words'],['items','Items']].map(([k,l])=>`<button type="button" class="btn" data-tab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>${body}`);
+  $('sheet').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openJournal(b.dataset.tab));
+}
+function openPractice(){
+  if(state.kana.length<5)return;
+  const chs=[...new Set(state.kana.map(k=>KMAP[k].ch))];
+  openOv(`${head('Shrine practice')}<p class="eyebrow" style="margin:0">A straw lantern target. Questions favour the sounds and words you know least. Mistakes cost nothing here.</p><div class="card" id="pHost"></div>`);
+  Battle($('pHost'),{name:'Straw lantern',hp:8,pool:chs,practice:true},()=>{const r=document.createElement('div');r.className='row';
+    r.innerHTML='<button type="button" class="btn primary" id="pAgain">Another round</button>';$('pHost').appendChild(r);$('pAgain').onclick=openPractice});
+}
+let jumpPick=0;
+function jumpTo(n){
+  const st=state.settings;state=fresh();state.settings=st;
+  state.kana=KANA.filter(k=>k.ch<n).map(k=>k.k);
+  state.words=VOC.filter(v=>v.ch<n).map(v=>v.id);
+  [...state.kana.map(k=>'k:'+k),...state.words.map(w=>'w:'+w)].forEach(k=>{state.m[k]=1});
+  if(n>5)state.spirit='ゆき';
+  if(n>8){state.me='ゲスト';state.meRo='gesuto'}
+  state.xp=(n-1)*250;
+  state.ptr=SCRIPT.findIndex(s=>s.t==='chapter'&&s.ch===n);
+  save();closeOv();cont.hidden=true;log.innerHTML='';setSign('ほしむら','Hoshimura');renderLanterns();run();
+}
+function openSettings(confirming=false){
+  const h=state.settings.hints;
+  openOv(`${head('Settings')}
+    <div class="set"><strong>Romaji hints above words</strong><p>Auto fades the hint once you know a word well.</p>
+      <div class="tabs">${[['auto','Auto'],['always','Always'],['off','Off']].map(([k,l])=>`<button type="button" class="btn" data-h="${k}" aria-pressed="${h===k}">${l}</button>`).join('')}</div></div>
+    <div class="set"><strong>Spoken Japanese</strong><p>${jaVoice?'A Japanese voice was found on this device.':'No Japanese voice found on this device, so listening questions are skipped. Installing a Japanese voice in your system settings enables them.'}</p>
+      <div class="tabs"><button type="button" class="btn" data-v="1" aria-pressed="${state.settings.voice}">On</button><button type="button" class="btn" data-v="0" aria-pressed="${!state.settings.voice}">Off</button></div></div>
+    <div class="set"><strong>Progress</strong><p>Saved in this browser only. Starting over erases all lanterns, words and items.</p>
+      <div class="tabs">${confirming?'<button type="button" class="btn primary" id="rYes">Yes, erase and start over</button><button type="button" class="btn" id="rNo">Keep my progress</button>':'<button type="button" class="btn" id="rAsk">Start over</button>'}</div></div>
+    <div class="set"><strong>Jump to a chapter</strong><p>For testing or review. You start the chapter knowing everything taught before it. This replaces your current progress.</p>
+      <div class="tabs">${Array.from({length:TOTAL},(_,i)=>`<button type="button" class="btn" data-j="${i+1}" aria-pressed="${jumpPick===i+1}">${i+1}</button>`).join('')}</div>
+      ${jumpPick?`<div class="tabs"><button type="button" class="btn primary" id="jYes">Go to chapter ${jumpPick}</button><button type="button" class="btn" id="jNo">Cancel</button></div>`:''}</div>`);
+  $('sheet').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{jumpPick=+b.dataset.j;openSettings()});
+  if(jumpPick){$('jYes').onclick=()=>{const n=jumpPick;jumpPick=0;jumpTo(n)};$('jNo').onclick=()=>{jumpPick=0;openSettings()}}
+  $('sheet').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{state.settings.hints=b.dataset.h;save();openSettings()});
+  $('sheet').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{state.settings.voice=b.dataset.v==='1';save();openSettings()});
+  if(confirming){$('rYes').onclick=()=>{const st=state.settings;state=fresh();state.settings=st;save();closeOv();setSign('ほしむら','Hoshimura');log.innerHTML='';run()};$('rNo').onclick=()=>openSettings()}
+  else $('rAsk').onclick=()=>openSettings(true);
+}
+$('bJournal').onclick=()=>openJournal();
+$('bPractice').onclick=openPractice;
+$('bSettings').onclick=()=>openSettings();
+
+/* ---------- boot ---------- */
+function resume(){
+  let ci=-1,si=-1;for(let i=state.ptr;i>=0;i--){const t=SCRIPT[i]&&SCRIPT[i].t;if(si<0&&t==='scene')si=i;if(t==='chapter'){ci=i;break}}
+  if(ci>=0&&ci<state.ptr){const c=SCRIPT[ci];add(`<div class="n">Chapter ${c.ch} of ${TOTAL}</div><h2>${esc(c.title)}</h2>`,'chap')}
+  if(si>=0&&si<state.ptr){const s=SCRIPT[si];setSign(s.jp,s.en);add(`<p class="eyebrow">${esc(s.en)} · ${s.jp}</p>`,'line')}
+  if(state.ptr>0)addNar('You pick up where you left off.');
+}
+function start(data){
+  const saved=(data&&data.state)||load();
+  if(saved)state=Object.assign(fresh(),saved);
+  renderLanterns();renderTop();
+  if(state.ptr>0)resume();
+  run();
+}
+// sanity check: every {id} in the script exists
+SCRIPT.forEach(s=>[s.text,s.q,...(s.opts||[]).map(o=>o&&o.l)].forEach(t=>{if(typeof t==='string')[...t.matchAll(/\{([^}]+)\}/g)].forEach(m=>{if(m[1]!=='$name'&&m[1]!=='$me'&&!(m[1][0]==='@'?KMAP[m[1].slice(1)]:VMAP[m[1]]))console.warn('Missing word',m[1])})}));
+try{window.claude?.hot?.snapshot?.(()=>({state}))}catch(e){}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
