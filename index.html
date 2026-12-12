@@ -861,7 +861,7 @@ const SCRIPT=[
 
 /* ---------- state ---------- */
 const KEY='hoshimura-save-v1';
-const fresh=()=>({onigiri:0,charms:0,quest:null,ptr:0,kana:[],words:[],m:{},seen:{},xp:0,hearts:5,items:[],settings:{hints:'auto',voice:true},spirit:null,me:null,meRo:'',newKana:[],crawl:null});
+const fresh=()=>({onigiri:0,charms:0,quest:null,ptr:0,kana:[],words:[],m:{},seen:{},xp:0,hearts:5,items:[],settings:{hints:'auto',voice:true,music:true},spirit:null,me:null,meRo:'',newKana:[],crawl:null});
 let state=fresh();
 // storageOK is false when this browser refuses to keep data for the page (common inside embeds, e.g. Safari)
 let storageOK=true;
@@ -901,13 +901,58 @@ function norm(s){return String(s).toLowerCase().normalize('NFKD').replace(/[^a-z
   .replace(/sh(?=[auo])/g,'sy').replace(/ch(?=[auo])/g,'ty').replace(/j(?=[auo])/g,'zy').replace(/m(?=[pbm])/g,'n').replace(/nn/g,'n').replace(/wo/g,'o').replace(/ou/g,'o').replace(/([aeiou])\1+/g,'$1')}
 function pickW(arr,wf){let t=0;const ws=arr.map(x=>{const w=wf(x);t+=w;return w});let r=Math.random()*t;for(let i=0;i<arr.length;i++){r-=ws[i];if(r<=0)return arr[i]}return arr[arr.length-1]}
 
+/* music: looping tracks played through Web Audio; browsers only allow sound after the first tap or key press */
+const MUSIC_LOOPS={"village": {"s": 0.5, "e": 42.23913}, "night": {"s": 0.5, "e": 44.13636}, "fields": {"s": 0.5, "e": 34.78571}, "battle": {"s": 0.5, "e": 27.16667}};
+const Music=(()=>{
+  let ctx=null,master=null,cur=null,scene='village',want='village',unlocked=false,ducked=false;
+  const bufs={},loading={};
+  const on=()=>state.settings.music!==false;
+  const VOL=.5,DUCK=.18;
+  function init(){if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+    try{ctx=new AC();master=ctx.createGain();master.gain.value=ducked?DUCK:VOL;master.connect(ctx.destination)}catch(e){ctx=null}return ctx}
+  function load(name){if(bufs[name])return Promise.resolve(bufs[name]);if(loading[name])return loading[name];
+    loading[name]=fetch(name+'.mp3').then(r=>{if(!r.ok)throw new Error('missing');return r.arrayBuffer()})
+      .then(a=>new Promise((res,rej)=>ctx.decodeAudioData(a,res,rej))).then(b=>(bufs[name]=b))
+      .catch(()=>{loading[name]=null;return null});
+    return loading[name]}
+  function fadeOut(t){if(!t||!t.g)return;const n=ctx.currentTime;t.g.gain.cancelScheduledValues(n);t.g.gain.setValueAtTime(t.g.gain.value,n);t.g.gain.linearRampToValueAtTime(0,n+.8);
+    const s=t.src;setTimeout(()=>{try{s.stop()}catch(e){}},1000)}
+  function play(name){
+    want=name;
+    if(!ctx||!unlocked||!on())return;
+    if(cur&&cur.name===name)return;
+    fadeOut(cur);const me={name};cur=me;
+    load(name).then(b=>{if(!b||cur!==me||!on())return;
+      const src=ctx.createBufferSource(),g=ctx.createGain(),L=MUSIC_LOOPS[name];
+      src.buffer=b;src.loop=true;src.loopStart=L.s;src.loopEnd=L.e;src.connect(g);g.connect(master);
+      const n=ctx.currentTime;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(1,n+1.2);src.start();me.src=src;me.g=g});
+  }
+  function sfx(name){if(!ctx||!unlocked||!on())return;
+    load(name).then(b=>{if(!b)return;const src=ctx.createBufferSource(),g=ctx.createGain();g.gain.value=.9;src.buffer=b;src.connect(g);g.connect(master);src.start()})}
+  function unlock(){if(!init())return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    if(!unlocked){unlocked=true;['village','night','fields','battle','lantern'].forEach(n=>{load(n)})}
+    play(want)}
+  ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,unlock,{capture:true,passive:true}));
+  document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend().catch(()=>{});else if(unlocked)ctx.resume().catch(()=>{})});
+  return {
+    play,sfx,
+    scene(name){scene=name;if(!crawl)play(name)},
+    toScene(){play(scene)},
+    // lower the music while a Japanese word is spoken, so pronunciation stays clear
+    duck(d){ducked=d;if(!ctx||!master)return;const n=ctx.currentTime;master.gain.cancelScheduledValues(n);master.gain.setValueAtTime(master.gain.value,n);master.gain.linearRampToValueAtTime(d?DUCK:VOL,n+.15)},
+    set(onOff){state.settings.music=onOff;save();if(onOff){cur=null;unlock()}else{fadeOut(cur);cur=null}}
+  };
+})();
+const trackFor=(jp,en)=>/night/i.test(en)||jp==='やま'||jp==='じんじゃ'?'night':'village';
 /* speech */
 let jaVoice=null;
 function findVoice(){try{const vs=speechSynthesis.getVoices();jaVoice=vs.find(v=>/^ja/i.test(v.lang))||null}catch(e){}}
 if('speechSynthesis' in window){findVoice();try{speechSynthesis.onvoiceschanged=findVoice}catch(e){}}
 function speak(text){
   if(!state.settings.voice||!('speechSynthesis' in window))return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.8;speechSynthesis.speak(u)}catch(e){}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.8;
+    Music.duck(true);clearTimeout(speak.t);const undo=()=>{clearTimeout(speak.t);speak.t=setTimeout(()=>Music.duck(false),250)};u.onend=undo;u.onerror=undo;speak.t=setTimeout(()=>Music.duck(false),6000);
+    speechSynthesis.speak(u)}catch(e){}
 }
 const canListen=()=>state.settings.voice&&!!jaVoice;
 
@@ -955,7 +1000,7 @@ function renderLanterns(){
   const fc=fadingCount();
   $('litCount').textContent=`${state.kana.length} lanterns lit · ${state.words.length} words known${fc?` · ${fc} fading: the slimes outside the gate are feeding on them`:''}`;
 }
-function setSign(jp,en){$('signJp').textContent=jp;$('signEn').textContent=en}
+function setSign(jp,en){$('signJp').textContent=jp;$('signEn').textContent=en;Music.scene(trackFor(jp,en))}
 function inspectWord(id){const v=VMAP[id];if(!v)return;speak(sayOf(v));
   $('insp').innerHTML=`<b>${v.jp}</b>${v.kana?' · '+v.kana:''} · ${esc(v.ro)} · ${esc(v.en)}${v.part?' <em>(particle)</em>':''}`}
 function inspectKana(k){const x=KMAP[k];if(!x)return;speak(sayK(x));
@@ -1048,6 +1093,7 @@ function doTeach(s){
   };
   const finish=()=>{
     s.kana.forEach(k=>{if(!state.kana.includes(k)){state.kana.push(k);state.newKana.push(k)}if(mast('k:'+k)<1)state.m['k:'+k]=1});
+    if(state.newKana.length)Music.sfx('lantern');
     state.xp+=s.kana.length*5;
     host.innerHTML=`<span class="eyebrow">Lanterns lit</span><div class="big word">${s.kana.join(' ')}</div><p class="mn">${s.kana.length} new ${KMAP[s.kana[0]].set==='j'?'kanji':'sounds'}. Tap any lit lantern above to hear it again.</p>`;
     renderLanterns();renderTop();waitContinue();
@@ -1198,6 +1244,7 @@ function Battle(host,o,onWin){
     <div class="bcmd"></div></div>`;
   const bt=host.querySelector('.bt'),msgEl=host.querySelector('.bmsg'),cmd=host.querySelector('.bcmd'),spr=host.querySelector('.bspr');
   spr.getContext('2d').drawImage(sprite(o.spr||'wisp',o.pal||(o.boss?'damari':'wisp')),0,0);
+  Music.play('battle');
   const alive=()=>!o.cancelled&&host.isConnected;
   const stat=()=>{host.querySelector('.bhp').textContent=`${php}/${maxP}`;host.querySelector('.blv').textContent=lvl();
     host.querySelector('.bon').textContent=`Rice balls ${state.onigiri||0}`;host.querySelector('.bbar i').style.width=(hp/mhp*100)+'%';
@@ -1208,7 +1255,7 @@ function Battle(host,o,onWin){
     let i=0;cmd.innerHTML='';cmd.onkeydown=null;
     const nextLine=()=>{if(!alive())return;
       if(i>=lines.length){if(!wait){res();return}
-        cmd.innerHTML='<button type="button" class="bmore">Continue</button>';const b=cmd.firstChild;b.onclick=()=>{cmd.innerHTML='';res()};b.focus({preventScroll:true});return}
+        cmd.innerHTML=`<button type="button" class="bmore">${typeof wait==='string'?esc(wait):'Continue'}</button>`;const b=cmd.firstChild;b.onclick=()=>{cmd.innerHTML='';res()};b.focus({preventScroll:true});return}
       const p=document.createElement('p');msgEl.appendChild(p);while(msgEl.children.length>4)msgEl.firstChild.remove();
       const text=lines[i++];
       if(RM()){p.textContent=text;setTimeout(nextLine,350);return}
@@ -1285,7 +1332,7 @@ function Battle(host,o,onWin){
     if(lvl()>lv0)lines.push(`You reached level ${lvl()}! Your max HP rises.`);
     if(F)lines.push(...F.loot());
     save();renderLanterns();renderTop();
-    await say(lines,!!F);
+    await say(lines,F?'Back to the field':'Back to the story');
     onWin&&onWin();
   }
   async function lose(){
@@ -1296,7 +1343,8 @@ function Battle(host,o,onWin){
   say([o.intro||(o.boss?`${Nm} looms out of the silence!`:`${Nm} drifts into your path!`)]).then(menu);
 }
 function doBattle(s){const host=add('<div class="card"></div>').firstElementChild;
-  Battle(host,{...s,pal:s.pal||(/stone/i.test(s.name)?'stone':undefined)},()=>waitContinue())}
+  Battle(host,{...s,pal:s.pal||(/stone/i.test(s.name)?'stone':undefined)},()=>{Music.toScene();
+    host.innerHTML=`<p class="eyebrow" style="margin:0">Victory: ${esc(s.name.replace(/^The /,'the '))} defeated.</p>`;advance()})}
 
 /* ---------- the fields outside the gate: a small top-down map for review ---------- */
 const CW=16,CH=11,TS=16,WW=3,WH=3,HOME=4,ONI=5;
@@ -1479,7 +1527,7 @@ function startCrawl(pool){
     }
     draw(now);
   }
-  function toMap(t){P.mode='map';P.fightO=null;$('cFight').hidden=true;$('cFight').innerHTML='';$('cMap').hidden=false;P.inv=performance.now()+1500;hud();msg(t||'')}
+  function toMap(t){Music.play('fields');P.mode='map';P.fightO=null;$('cFight').hidden=true;$('cFight').innerHTML='';$('cMap').hidden=false;P.inv=performance.now()+1500;hud();msg(t||'')}
   function fight(m){
     const T=MON[m.type];
     panel('<div id="cBat"></div>');P.mode='fight';
@@ -1518,7 +1566,7 @@ window.addEventListener('blur',()=>{if(crawl)crawl.clear()});
 
 /* ---------- overlays ---------- */
 function openOv(html){$('sheet').innerHTML=html;$('ov').hidden=false;const b=$('sheet').querySelector('button');if(b)b.focus()}
-function closeOv(){if(crawl){crawl.stop();crawl=null}$('ov').hidden=true;renderTop();renderLanterns();if(questCard)questCard()}
+function closeOv(){if(crawl){crawl.stop();crawl=null}Music.toScene();$('ov').hidden=true;renderTop();renderLanterns();if(questCard)questCard()}
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]'))closeOv()});
 const head=t=>`<header><h2>${t}</h2><button type="button" class="btn" data-close>Close</button></header>`;
 
@@ -1548,6 +1596,7 @@ function openPractice(){
       <div class="dpad" id="cPad"><button type="button" data-d="0,-1" aria-label="Up" style="grid-column:2">▲</button><button type="button" data-d="-1,0" aria-label="Left" style="grid-column:1;grid-row:2">◀</button><button type="button" data-d="0,1" aria-label="Down" style="grid-column:2;grid-row:2">▼</button><button type="button" data-d="1,0" aria-label="Right" style="grid-column:3;grid-row:2">▶</button></div></div>
     <div id="cFight" hidden></div>
     <p class="fb" id="cMsg" aria-live="polite" style="margin:0"></p></div>`);
+  Music.play('fields');
   startCrawl(chs);
 }
 let jumpPick=0;
@@ -1569,6 +1618,8 @@ function openSettings(confirming=false){
       <div class="tabs">${[['auto','Auto'],['always','Always'],['off','Off']].map(([k,l])=>`<button type="button" class="btn" data-h="${k}" aria-pressed="${h===k}">${l}</button>`).join('')}</div></div>
     <div class="set"><strong>Spoken Japanese</strong><p>${jaVoice?'A Japanese voice was found on this device.':'No Japanese voice found on this device, so listening questions are skipped. Installing a Japanese voice in your system settings enables them.'}</p>
       <div class="tabs"><button type="button" class="btn" data-v="1" aria-pressed="${state.settings.voice}">On</button><button type="button" class="btn" data-v="0" aria-pressed="${!state.settings.voice}">Off</button></div></div>
+    <div class="set"><strong>Music</strong><p>Original music for the village, the night, the fields and battles. It gets quieter while a Japanese word is spoken.</p>
+      <div class="tabs"><button type="button" class="btn" data-mu="1" aria-pressed="${state.settings.music!==false}">On</button><button type="button" class="btn" data-mu="0" aria-pressed="${state.settings.music===false}">Off</button></div></div>
     <div class="set"><strong>Move or back up your save</strong>
       <p>${storageOK?'Your progress lives in this browser only. To continue on another device, copy your save code here and load it there. A copy kept somewhere safe is also a backup.':'<b style="color:var(--red)">This browser is not keeping your save for this page</b>, which can happen when the game is embedded in another site. Copy a save code before you leave, and load it when you come back.'}</p>
       <div class="tabs"><button type="button" class="btn" id="svCopy">Copy save code</button><button type="button" class="btn" id="svFile">Download save file</button></div>
@@ -1587,6 +1638,7 @@ function openSettings(confirming=false){
   if(jumpPick){$('jYes').onclick=()=>{const n=jumpPick;jumpPick=0;jumpTo(n)};$('jNo').onclick=()=>{jumpPick=0;openSettings()}}
   $('sheet').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{state.settings.hints=b.dataset.h;save();openSettings()});
   $('sheet').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{state.settings.voice=b.dataset.v==='1';save();openSettings()});
+  $('sheet').querySelectorAll('[data-mu]').forEach(b=>b.onclick=()=>{Music.set(b.dataset.mu==='1');openSettings()});
   wireSaveCodes();
   if(confirming){$('rYes').onclick=()=>{const st=state.settings;state=fresh();state.settings=st;save();closeOv();setSign('ほしむら','Hoshimura');log.innerHTML='';run()};$('rNo').onclick=()=>openSettings()}
   else $('rAsk').onclick=()=>openSettings(true);
