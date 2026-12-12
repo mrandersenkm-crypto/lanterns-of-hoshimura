@@ -7,7 +7,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Klee+One:wght@600&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
 /*
 VOICE: a quiet, warm storybook; short lines, gentle humour, one beat at a time.
@@ -184,6 +184,57 @@ input.typ{font-size:20px;padding:10px 12px;border-radius:10px;border:1px solid v
 .end-stats b{display:block;font-family:var(--f-display);font-size:32px;color:var(--red)}
 .end-stats span{font-size:13px;color:var(--mute)}
 
+/* shrine fields crawler */
+.crawl{display:flex;flex-direction:column;gap:10px}
+.chud{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mini{display:grid;grid-template-columns:repeat(3,12px);gap:2px}
+.mini i{display:block;width:12px;height:8px;border-radius:2px;background:var(--line)}
+.mini i.v{background:var(--mute)}.mini i.c{background:var(--pine)}.mini i.here{background:var(--red)}
+canvas.map{display:block;width:100%;max-width:calc((100dvh - 330px)*1.4545);min-width:min(100%,280px);height:auto;aspect-ratio:256/176;margin-inline:auto;image-rendering:pixelated;border-radius:8px;border:1px solid var(--line)}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,46px);gap:4px;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.dpad button{border:1px solid var(--line);background:var(--panel);border-radius:10px;font-size:16px;color:var(--mute);touch-action:none}
+.dpad button:active{border-color:var(--red);color:var(--red)}
+.fsprite{width:64px;height:64px;image-rendering:pixelated;animation:float 3s ease-in-out infinite}
+.fsprite.boss{width:84px;height:84px}
+.fsprite.hit{animation:hit .35s}
+
+/* turn-based battle window */
+.bt{background:#0b0a09;color:#f4f1ea;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;font-family:"DotGothic16",var(--f-body);font-size:16px;line-height:1.5}
+.bwin{border:3px solid #f4f1ea;border-radius:8px;padding:8px 12px}
+.bst{display:flex;gap:6px 18px;flex-wrap:wrap;align-self:flex-start}
+.bst i{font-style:normal}
+.bstage{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 2px}
+.bspr{width:128px;height:128px;image-rendering:pixelated;animation:float 3s ease-in-out infinite}
+.bspr.boss{width:176px;height:176px}
+.bspr.hit{animation:blink .12s steps(1) 4}
+.bspr.gone{animation:vanish .7s forwards}
+@keyframes blink{50%{opacity:0}}
+@keyframes vanish{to{opacity:0;transform:scaleY(.2) translateY(40px)}}
+.bname{font-size:14px;color:#c9c3b6}
+.bbar{width:128px;height:6px;border:1px solid #6b6459;border-radius:3px;overflow:hidden}
+.bbar i{display:block;height:100%;background:#ff6b4a;transition:width .3s}
+.bmsg{min-height:118px}
+.bmsg p{margin:0}
+.bq{font:600 56px/1.15 var(--f-kana);text-align:center;margin:4px 0}
+.bq.word{font-size:40px}
+.bear{background:none;border:1px solid #6b6459;color:inherit;font:inherit;border-radius:6px;padding:4px 10px;margin-top:6px}
+.bcmd{scroll-margin-bottom:90px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;min-height:44px}
+.bcmd button{background:none;border:0;color:inherit;font:inherit;font-size:17px;text-align:left;padding:8px 8px 8px 24px;position:relative;min-height:44px;border-radius:4px}
+.bcmd button.jp{font:600 24px/1.2 var(--f-kana);padding-left:28px}
+.bcmd button:hover:not(:disabled),.bcmd button:focus-visible{outline:none;background:#26221d}
+.bcmd button:focus::before,.bcmd button:hover:not(:disabled)::before{content:"\25B6";position:absolute;left:6px;top:50%;transform:translateY(-50%);font:12px "DotGothic16",sans-serif}
+.bcmd button:disabled{opacity:.4;cursor:default}
+.bcmd .bmore{grid-column:1/-1;text-align:right}
+.btf{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btf input{font:inherit;font-size:18px;background:#0b0a09;color:#f4f1ea;border:2px solid #f4f1ea;border-radius:6px;padding:6px 10px;width:min(100%,220px)}
+.btf button{padding-left:24px}
+.bt.hurt{animation:shake .3s,redbg .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes redbg{30%{background:#5a1408}}
+.lan.lit.fade{filter:saturate(.35) brightness(.85);box-shadow:none}
+.quest{border-left:4px solid var(--red)}
+.svbox{width:100%;min-height:64px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);word-break:break-all;resize:vertical}
+
 @media (max-width:600px){
   .stage{grid-template-columns:minmax(0,1fr);gap:10px}
   .sign{position:static;writing-mode:horizontal-tb;min-height:0;padding:10px 14px;font-size:22px;letter-spacing:.06em}
@@ -203,7 +254,7 @@ input.typ{font-size:20px;padding:10px 12px;border-radius:10px;border:1px solid v
     <div class="stats"><span class="hearts" id="hearts" aria-label="Hearts"></span><span id="lvl"></span></div>
     <nav class="nav">
       <button id="bJournal" type="button">Journal</button>
-      <button id="bPractice" type="button">Practice</button>
+      <button id="bPractice" type="button">Fields</button>
       <button id="bSettings" type="button">Settings</button>
     </nav>
   </header>
@@ -465,6 +516,15 @@ const SCRIPT=[
  SA('It\'s here! The big one!'),
  {t:'battle',name:'Rain Damari',hp:7,pool:[1,2]},
  N('Ten new lanterns blaze over the market: か き く け こ, さ し す せ そ. People cheer, and everyone suddenly remembers how to haggle.'),
+ SA('Wait! My rice cart! I left it outside the village gate this morning, and now there are… things crawling all over it.'),
+ K('Hm. Leftovers. When the Damari eats a sound, it spits out the parts it cannot swallow. They gather in the fields beyond the gate and turn into slimes.'),
+ K('They hunger for words. Mostly words nobody has said in a while. Stop practicing a sound and its lantern fades, and the slimes grow fat on it.'),
+ H('So every so often, someone has to go out there and take the words back?'),
+ K('Someone. Yes. Take the brush.'),
+ {t:'field',goal:2,who:'Saki\'s request',title:'Clear the slimes off the rice cart',desc:'Go out through the village gate and defeat 2 monsters in the fields. Each fight is turn by turn: answer to strike, miss and they strike you. Rest at the stone lanterns beside the gate if you get hurt.'},
+ SA('My cart! And the rice balls are only a little bit squashed. Here, take some.'),
+ {t:'item',name:'Three rice balls',onigiri:3,desc:'Saki\'s rice balls. Eat one in a fight to get 10 HP back.'},
+ SA('From now on I\'ll park my cart right outside the gate. Bring me sparks from the slimes and I\'ll keep you fed.'),
  K('{いい}. Fifteen. Tomorrow, the river.'),
  {t:'chapterEnd',ch:2},
 
@@ -533,6 +593,9 @@ const SCRIPT=[
  H('Hey!'),
  {t:'words',ids:['やま','よる','ゆき','そら','ゆめ','ほん','みかん']},
  ASK('sora','Is that up there a {やま} or a {ほん}?','Sora points at the peak.',[['{やま}',1,'Right. And we\'re climbing it. Ugh.'],['{ほん}',0,'A book?! You\'ve been in the cold too long.']]),
+ K('The mountain path starts in the fields. The slimes have been feasting since the snow came. We clear the way first.'),
+ {t:'field',goal:3,who:'Kuma\'s request',title:'Clear the way to the mountain',desc:'Defeat 3 monsters in the fields beyond the gate. There is an old locked shed out there too. Kuma-san says the ink slime in the far corner swallowed its key.'},
+ SO('Okay. NOW we climb.'),
  N('Halfway up, Kuma-san stops to catch his breath.'),
  K('When you meet the Damari, you must say who you are. Three new words.'),
  {t:'words',ids:['わたし','no','なまえ']},
@@ -637,6 +700,9 @@ const SCRIPT=[
  {t:'teach',kana:['ワ','ヲ','ン']},
  {t:'words',ids:['パン','カメラ','メロン','トマト','バナナ','ホテル','ラジオ','テレビ','コーヒー','ペン','ミルク','レモン']},
  NI('{コーヒー}! Finally, someone who can read my coffee sacks.'),
+ NI('One more favor. A crate bounced off the cart on the way in from the road, and the slimes in the fields have been licking the labels off.'),
+ {t:'field',goal:3,who:'Nico\'s request',title:'Rescue the labels',desc:'Defeat 3 monsters in the fields outside the gate. The katakana you have been learning wanders out there too.'},
+ NI('{ありがとう}! Most of the letters survived. The coffee smells a little of slime, but nobody will notice.'),
  SO('What\'s a {テレビ}? Can you eat it?'),
  ASK('nico','Tell Sora what it is.','テレビ is a…',[['television',1,'A box with moving pictures inside. No, Sora, you cannot eat it.'],['telephone',0,'Close! A phone is でんわ. テレビ is TV.'],['tomato',0,'Tomato is トマト.']]),
  ASK('sora','Then I want the yellow one. The long, curved fruit.','Which crate?',[['{バナナ}',1,'Ba-na-na. It even sounds yellow.'],['{メロン}',0,'A melon is round, silly.'],['{レモン}',0,'Yellow, yes. Curved, no. Sour, very.']]),
@@ -741,6 +807,10 @@ const SCRIPT=[
  {t:'words',ids:['にゃー','おちゃ','しゃしん','きょう','きゅうり']},
  H('The kittens need names. Sora, you can pick the first one.'),
  ASK('sora','The orange one is the color of tea. So her name is…','Which word means "tea"?',[['{おちゃ}',1,'Ocha! Her name is Ocha now. Hello, Ocha.'],['{しゃしん}',0,'しゃしん is a photo. Weird name for a cat.'],['{きょう}',0,'きょう means today. "Today" the cat? No.']]),
+ H('Wait. Where is the grey one? He was right here!'),
+ SO('I saw him chase a slime out through the gate!'),
+ {t:'field',goal:3,who:'Hana\'s request',title:'Find the grey kitten',desc:'Defeat 3 monsters in the fields. Somewhere out there, a kitten is very pleased with himself.'},
+ N('You find the grey kitten asleep on top of Saki\'s rice cart, a smear of slime on his whiskers. Sora names him Slime. Hana is not pleased.'),
  K('More pairs. The same trick works after any i-sound.'),
  {t:'teach',rule:1,kana:['ひゃ','ひゅ','ひょ','みゃ','みゅ','みょ','りゃ','りゅ','りょ']},
  {t:'teach',rule:1,kana:['ぎゃ','ぎゅ','ぎょ','じゃ','じゅ','じょ']},
@@ -791,9 +861,29 @@ const SCRIPT=[
 
 /* ---------- state ---------- */
 const KEY='hoshimura-save-v1';
-const fresh=()=>({ptr:0,kana:[],words:[],m:{},xp:0,hearts:5,items:[],settings:{hints:'auto',voice:true},spirit:null,me:null,meRo:'',newKana:[]});
+const fresh=()=>({onigiri:0,charms:0,quest:null,ptr:0,kana:[],words:[],m:{},seen:{},xp:0,hearts:5,items:[],settings:{hints:'auto',voice:true},spirit:null,me:null,meRo:'',newKana:[],crawl:null});
 let state=fresh();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+// storageOK is false when this browser refuses to keep data for the page (common inside embeds, e.g. Safari)
+let storageOK=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=localStorage.getItem(KEY)!==null}catch(e){storageOK=false}}
+/* save codes: the whole save as text, compressed where the browser can, so it can move between devices */
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode(...u8.subarray(i,i+0x8000));return btoa(s)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function pipe(u8,stream){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer())}
+async function exportCode(){
+  const raw=new TextEncoder().encode(JSON.stringify(state));
+  try{if('CompressionStream' in window)return 'HOSHI1Z.'+b64(await pipe(raw,new CompressionStream('deflate-raw')))}catch(e){}
+  return 'HOSHI1.'+b64(raw)}
+async function importCode(text){
+  const t=String(text).replace(/\s+/g,'');const m=t.match(/^HOSHI1(Z?)\.([A-Za-z0-9+/=]+)$/);
+  if(!m)throw new Error('That doesn\'t look like a Hoshimura save code.');
+  let u8=unb64(m[2]);
+  if(m[1]){if(!('DecompressionStream' in window))throw new Error('This browser can\'t open compressed save codes.');u8=await pipe(u8,new DecompressionStream('deflate-raw'))}
+  const s=JSON.parse(new TextDecoder().decode(u8));
+  if(!s||typeof s.ptr!=='number'||!Array.isArray(s.kana))throw new Error('That save code is damaged.');
+  return Object.assign(fresh(),s)}
+function saveSummary(s){let ch=1;for(let i=Math.min(s.ptr,SCRIPT.length-1);i>=0;i--){if(SCRIPT[i].t==='chapter'){ch=SCRIPT[i].ch;break}}
+  return `chapter ${ch}, ${s.kana.length} lanterns, ${(s.words||[]).length} words`}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.ptr==='number')return Object.assign(fresh(),s)}catch(e){}return null}
 
 /* ---------- helpers ---------- */
@@ -802,7 +892,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const sample=(a,n)=>shuffle(a).slice(0,n);
 const mast=k=>state.m[k]||0;
-function bump(k,d){state.m[k]=Math.max(0,Math.min(5,mast(k)+d))}
+function bump(k,d){state.m[k]=Math.max(0,Math.min(5,mast(k)+d));(state.seen||(state.seen={}))[k]=Date.now()}
+// review weight: grows by one per day since an item was last answered, up to four
+function age(k){const t=state.seen&&state.seen[k];if(!t)return mast(k)?2:0;return Math.min(4,Math.floor((Date.now()-t)/864e5))}
 const lvl=()=>1+Math.floor(state.xp/200);
 function norm(s){return String(s).toLowerCase().normalize('NFKD').replace(/[^a-z]/g,'')
   .replace(/shi/g,'si').replace(/chi/g,'ti').replace(/tsu/g,'tu').replace(/fu/g,'hu').replace(/ji/g,'zi')
@@ -847,19 +939,21 @@ function npcName(who){
 /* ---------- UI chrome ---------- */
 const log=$('log'),cont=$('cont');
 function renderTop(){
-  $('hearts').innerHTML=Array.from({length:5},(_,i)=>`<span class="${i<state.hearts?'':'gone'}">♥</span>`).join('');
+  $('hearts').textContent=`HP ${maxHP()}`;
   $('lvl').textContent=`Lv ${lvl()} · ${state.xp} xp`;
   $('bPractice').disabled=state.kana.length<5;
-  $('bPractice').title=state.kana.length<5?'Learn your first kana to unlock practice':'';
+  $('bPractice').title=state.kana.length<5?'Learn your first kana to unlock the fields':'The fields outside the village gate';
 }
 function renderLanterns(){
   $('string').innerHTML=SETS.map(g=>{const ks=KANA.filter(k=>k.set===g.id);const n=ks.filter(k=>state.kana.includes(k.k)).length;
     if(g.id!=='h'&&!n)return '';
     return `<div class="glabel">${g.jp} · ${g.en} · ${n} of ${ks.length}</div><div class="string">${ks.map(k=>{const lit=state.kana.includes(k.k);const isNew=state.newKana.includes(k.k);
-    return `<button type="button" class="lan${lit?' lit':''}${isNew?' new':''}${k.k.length>1?' two':''}" style="--g:${mast('k:'+k.k)}" data-k="${k.k}" aria-label="${lit?k.k+' '+k.r:'Unlit lantern'}" ${lit?'':'tabindex="-1"'}>${lit?k.k:''}</button>`}).join('')}</div>`}).join('');
+    const fade=lit&&state.seen&&state.seen['k:'+k.k]&&age('k:'+k.k)>=3;
+    return `<button type="button" class="lan${lit?' lit':''}${fade?' fade':''}${isNew?' new':''}${k.k.length>1?' two':''}" style="--g:${mast('k:'+k.k)}" data-k="${k.k}" aria-label="${lit?k.k+' '+k.r:'Unlit lantern'}" ${lit?'':'tabindex="-1"'}>${lit?k.k:''}</button>`}).join('')}</div>`}).join('');
   $('string').classList.toggle('compact',state.kana.length>46);
   state.newKana=[];
-  $('litCount').textContent=`${state.kana.length} lanterns lit · ${state.words.length} words known`;
+  const fc=fadingCount();
+  $('litCount').textContent=`${state.kana.length} lanterns lit · ${state.words.length} words known${fc?` · ${fc} fading: the slimes outside the gate are feeding on them`:''}`;
 }
 function setSign(jp,en){$('signJp').textContent=jp;$('signEn').textContent=en}
 function inspectWord(id){const v=VMAP[id];if(!v)return;speak(sayOf(v));
@@ -884,16 +978,27 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- engine ---------- */
-function advance(){state.ptr++;save();run()}
+let questCard=null;
+function advance(){if(state.quest&&state.quest.ptr===state.ptr)state.quest=null;questCard=null;state.ptr++;save();run()}
 function run(){
   renderTop();
   const st=SCRIPT[state.ptr];if(!st)return;
   ({chapter:doChapter,scene:doScene,nar:s=>{addNar(s.text);waitContinue()},say:s=>{addSay(s.who,s.text);waitContinue()},
-    words:doWords,teach:doTeach,ask:doAsk,order:doOrder,battle:doBattle,item:doItem,chapterEnd:doChapterEnd,name:doName,myname:doMyName,end:doEnd})[st.t](st);
+    words:doWords,teach:doTeach,ask:doAsk,order:doOrder,battle:doBattle,item:doItem,field:doField,chapterEnd:doChapterEnd,name:doName,myname:doMyName,end:doEnd})[st.t](st);
 }
 function doChapter(s){log.innerHTML='';add(`<div class="n">Chapter ${s.ch} of ${TOTAL}</div><h2>${esc(s.title)}</h2>`,'chap');advance()}
 function doScene(s){setSign(s.jp,s.en);add(`<p class="eyebrow">${esc(s.en)} · ${s.jp}</p>`,'line');advance()}
-function doItem(s){state.items.push({name:s.name,desc:s.desc});add(`<div class="card"><span class="eyebrow">Received</span><h3>${rich(s.name)}</h3><p style="margin:0">${esc(s.desc)}</p></div>`);waitContinue()}
+function doField(s){
+  if(!state.quest||state.quest.ptr!==state.ptr)state.quest={ptr:state.ptr,goal:s.goal,n:0,who:s.who};
+  const host=add('<div class="card quest"></div>').firstElementChild;
+  questCard=()=>{const q=state.quest;if(!q)return;const done=q.n>=q.goal;
+    host.innerHTML=`<span class="eyebrow">${esc(s.who)}</span><h3>${esc(s.title)}</h3><p style="margin:0">${rich(s.desc)}</p>
+      <p class="eyebrow" style="margin:0">${done?'Done. Time to head back.':`Monsters defeated: ${q.n} of ${q.goal}`}</p>
+      ${done?'':'<div class="row"><button type="button" class="btn primary" id="qGo">Go out through the gate</button></div>'}`;
+    if(done){questCard=null;waitContinue()}else host.querySelector('#qGo').onclick=openPractice};
+  questCard();
+}
+function doItem(s){if(s.onigiri)state.onigiri=(state.onigiri||0)+s.onigiri;state.items.push({name:s.name,desc:s.desc});add(`<div class="card"><span class="eyebrow">Received</span><h3>${rich(s.name)}</h3><p style="margin:0">${esc(s.desc)}</p></div>`);waitContinue()}
 
 function doWords(s){
   const ws=s.ids.map(id=>VMAP[id]);
@@ -1020,8 +1125,8 @@ function doMyName(){
 
 function doChapterEnd(s){
   state.hearts=5;state.xp+=50;renderTop();
-  add(`<div class="card"><span class="eyebrow">Chapter ${s.ch} complete · progress saved in this browser</span>
-    <h3>${state.kana.length} lanterns lit</h3><p style="margin:0">You know ${state.words.length} words. ${s.ch<TOTAL?'Use Practice any time to strengthen weak sounds before the next chapter.':''}</p></div>`);
+  add(`<div class="card"><span class="eyebrow">Chapter ${s.ch} complete · ${storageOK?'progress saved in this browser':'this browser is not keeping your save: copy a save code in Settings'}</span>
+    <h3>${state.kana.length} lanterns lit</h3><p style="margin:0">You know ${state.words.length} words. ${s.ch<TOTAL?'The fields outside the gate are always there when lanterns start to fade.':''}</p></div>`);
   waitContinue(s.ch<TOTAL?'Next chapter':'Continue');
 }
 
@@ -1029,7 +1134,7 @@ function doEnd(s){
   add(`<div class="card"><span class="eyebrow">${esc(s.eyebrow||'The end')}</span><h3>${esc(s.title||'Hoshimura is bright')}</h3>
     <div class="end-stats"><div><b>${state.kana.length}</b><span>characters read</span></div><div><b>${state.words.length}</b><span>words known</span></div><div><b>${lvl()}</b><span>level</span></div></div>
     <p style="margin:0">Keep the lanterns bright: practice weak sounds until every lantern glows strongly. The glow of each lantern shows how well you know it.</p>
-    <div class="row"><button type="button" class="btn primary" id="eP">Practice at the shrine</button><button type="button" class="btn" id="eR">Start a new journey</button></div></div>`);
+    <div class="row"><button type="button" class="btn primary" id="eP">Go out to the fields</button><button type="button" class="btn" id="eR">Start a new journey</button></div></div>`);
   $('eP').onclick=openPractice;$('eR').onclick=openSettings;
 }
 
@@ -1040,9 +1145,9 @@ function candidates(pool){
   VOC.forEach(v=>{if(pool.includes(v.ch)&&state.words.includes(v.id))out.push({kind:'w',d:v,key:'w:'+v.id})});
   return out;
 }
-function makeQ(pool,last){
-  let cs=candidates(pool);if(cs.length>1)cs=cs.filter(c=>c.key!==last);
-  const it=pickW(cs,c=>6-mast(c.key));const m=mast(it.key);
+function makeQ(pool,last,focus){
+  let cs=candidates(pool);if(focus){const f=cs.filter(c=>c.kind===focus);if(f.length>=2)cs=f}if(cs.length>1)cs=cs.filter(c=>c.key!==last);
+  const it=pickW(cs,c=>6-mast(c.key)+age(c.key));const m=mast(it.key);
   const types=['a','b'];if(m>=2)types.push('type');if(canListen()&&!(it.kind==='w'&&it.d.part))types.push('listen');
   const ty=types[Math.random()*types.length|0];
   if(it.kind==='k'&&it.d.set==='j'){
@@ -1075,58 +1180,345 @@ function makeQ(pool,last){
   if(ty==='listen')return{it,q:'Listen. Which word did you hear?',listen:sv,opts:shuffle([v,...dis]).map(o=>({t:o.jp,jp:1,ok:o===v})),reveal,say:sv};
   return{it,q:'Read this aloud: type it in romaji.',big:v.jp,word:1,input:[v.ro,...(ALT[v.id]||[])],reveal,say:sv};
 }
+/* ---------- battles: turn-based, one question per turn ---------- */
+const maxHP=()=>10+2*(lvl()-1)+3*(state.charms||0);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+// o: {name, hp (hits needed), pool, focus, boss, spr, pal, intro, field}
+// field (only in the fields outside the gate): {hp(), setHp(v), atk:[a,b], run, loot(), onRun(), lose(), afterLose()}
 function Battle(host,o,onWin){
-  const max=o.hp;let hp=o.hp,streak=0,last=null,busy=false;
-  if(!o.practice)state.hearts=5;
-  host.innerHTML=`<div class="foe"><div class="wisp ${o.boss?'boss':''} ${o.practice?'dummy':''}" aria-hidden="true"></div>
-    <div><h3>${esc(o.name)}</h3><div class="pips"></div></div></div>
-    <div class="bstat"><span class="bs1"></span><span class="bs2"></span></div><div class="qa"></div>`;
-  const pips=()=>{host.querySelector('.pips').innerHTML=Array.from({length:max},(_,i)=>`<span class="pip ${i<hp?'':'off'}"></span>`).join('');
-    host.querySelector('.bs1').textContent=o.practice?'Practice: no hearts lost':'';
-    host.querySelector('.bs2').textContent=streak>=3?`Streak ${streak} · double damage`:streak?`Streak ${streak}`:'';renderTop()};
-  const qa=host.querySelector('.qa');
-  const next=()=>{
-    busy=false;pips();
-    if(hp<=0){win();return}
-    if(!o.practice&&state.hearts<=0){lose();return}
-    const Q=makeQ(o.pool,last);last=Q.it.key;
-    qa.innerHTML=`<div class="card" style="border:0;padding:8px 0"><p class="qtext">${esc(Q.q)}</p>
-      ${Q.big?`<div class="big ${Q.word?'word':''}">${Q.big}</div>`:''}
-      ${Q.listen?`<button type="button" class="ear" data-say="${Q.listen}">Play again</button>`:''}
-      ${Q.opts?`<div class="opts">${Q.opts.map((x,i)=>`<button type="button" class="opt ${x.jp?'jp':''}" data-i="${i}">${esc(x.t)}</button>`).join('')}</div>`:''}
-      ${Q.input?`<form class="row" id="tf"><input class="typ" id="typ" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Romaji answer" placeholder="romaji"><button class="btn primary" type="submit">Say it</button><button class="btn" type="button" id="idk">I don't know</button></form>`:''}
-      <div class="fb" aria-live="polite"></div></div>`;
-    if(Q.listen)setTimeout(()=>speak(Q.listen),200);
-    if(Q.opts)qa.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(busy)return;const x=Q.opts[+b.dataset.i];
-      qa.querySelectorAll('.opt').forEach((ob,i)=>{ob.disabled=true;if(Q.opts[i].ok)ob.classList.add('ok')});if(!x.ok)b.classList.add('bad');resolve(Q,x.ok)});
-    if(Q.input){const inp=qa.querySelector('#typ');inp.focus({preventScroll:true});
-      qa.querySelector('#tf').onsubmit=e=>{e.preventDefault();if(busy||!inp.value.trim())return;inp.disabled=true;resolve(Q,Q.input.some(a=>norm(a)===norm(inp.value)))};
-      qa.querySelector('#idk').onclick=()=>{if(busy)return;inp.disabled=true;resolve(Q,false)}}
-  };
-  const resolve=(Q,ok)=>{
-    busy=true;speak(Q.say);const fb=qa.querySelector('.fb');
-    if(ok){streak++;const dmg=streak>=3?2:1;hp=Math.max(0,hp-dmg);bump(Q.it.key,1);state.xp+=10;
-      fb.className='fb ok';fb.textContent=`Hit! ${Q.reveal}.`;
-      const w=host.querySelector('.wisp');w.classList.remove('hit');void w.offsetWidth;w.classList.add('hit');
-      pips();setTimeout(next,1000);}
-    else{streak=0;bump(Q.it.key,-1);if(!o.practice)state.hearts--;
-      fb.className='fb bad';fb.textContent=`${Q.reveal}.`;pips();
-      const nb=document.createElement('button');nb.type='button';nb.className='btn';nb.textContent='Next';nb.style.alignSelf='center';nb.onclick=next;
-      qa.firstElementChild.appendChild(nb);nb.focus({preventScroll:true})}
-    save();
-  };
-  const win=()=>{state.xp+=max*5;if(!o.practice)state.hearts=5;renderTop();renderLanterns();save();
-    qa.innerHTML=`<p class="fb ok">${o.practice?'Practice complete.':'The '+esc(o.name.toLowerCase().replace(/^the /,''))+' dissolves into silence.'} +${max*5} xp</p>`;onWin&&onWin()};
-  const lose=()=>{qa.innerHTML=`<p class="fb bad">You run out of breath. Mochi tugs your sleeve and you all retreat to catch your breath.</p>
-    <div class="row"><button type="button" class="btn primary" id="retry">Try again</button></div>`;
-    qa.querySelector('#retry').onclick=()=>{state.hearts=5;Battle(host,o,onWin)};qa.querySelector('#retry').focus({preventScroll:true})};
-  next();
+  const F=o.field||null,n=o.name.replace(/^The /,'');
+  const nm='the '+(/Damari|Names/.test(n)?n:n.toLowerCase()),Nm=nm[0].toUpperCase()+nm.slice(1);
+  const maxP=maxHP(),mhp=o.hp*3,lv0=lvl();
+  let hp=mhp,php=F?Math.min(F.hp(),maxP):maxP,streak=0,last=null;
+  host.innerHTML=`<div class="bt">
+    <div class="bwin bst"><b>${esc(state.me||'You')}</b><span>HP <i class="bhp"></i></span><span>Lv <i class="blv"></i></span><span class="bon"></span></div>
+    <div class="bstage"><canvas class="bspr${o.boss?' boss':''}" width="16" height="16" aria-hidden="true"></canvas><div class="bname">${esc(o.name)}</div><div class="bbar" aria-hidden="true"><i></i></div></div>
+    <div class="bwin bmsg" aria-live="polite"></div>
+    <div class="bcmd"></div></div>`;
+  const bt=host.querySelector('.bt'),msgEl=host.querySelector('.bmsg'),cmd=host.querySelector('.bcmd'),spr=host.querySelector('.bspr');
+  spr.getContext('2d').drawImage(sprite(o.spr||'wisp',o.pal||(o.boss?'damari':'wisp')),0,0);
+  const alive=()=>!o.cancelled&&host.isConnected;
+  const stat=()=>{host.querySelector('.bhp').textContent=`${php}/${maxP}`;host.querySelector('.blv').textContent=lvl();
+    host.querySelector('.bon').textContent=`Rice balls ${state.onigiri||0}`;host.querySelector('.bbar i').style.width=(hp/mhp*100)+'%';
+    if(F)F.setHp(php);renderTop()};
+  const flash=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+  // lines appear one at a time with a short typewriter; with wait, a Continue button closes the message
+  function say(lines,wait){return new Promise(res=>{
+    let i=0;cmd.innerHTML='';cmd.onkeydown=null;
+    const nextLine=()=>{if(!alive())return;
+      if(i>=lines.length){if(!wait){res();return}
+        cmd.innerHTML='<button type="button" class="bmore">Continue</button>';const b=cmd.firstChild;b.onclick=()=>{cmd.innerHTML='';res()};b.focus({preventScroll:true});return}
+      const p=document.createElement('p');msgEl.appendChild(p);while(msgEl.children.length>4)msgEl.firstChild.remove();
+      const text=lines[i++];
+      if(RM()){p.textContent=text;setTimeout(nextLine,350);return}
+      let c=0;const tick=()=>{if(!alive())return;c+=2;p.textContent=text.slice(0,c);if(c<text.length)setTimeout(tick,16);else setTimeout(nextLine,450)};tick();
+    };
+    nextLine();
+  })}
+  // a command window; arrow keys move between choices
+  function list(items){
+    cmd.innerHTML=items.map((x,i)=>`<button type="button" class="${x.jp?'jp':''}" ${x.d?'disabled':''}>${esc(x.l)}</button>`).join('');
+    const bs=[...cmd.querySelectorAll('button')];
+    bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(z=>z.disabled=true);items[i].f()});
+    cmd.onkeydown=e=>{const idx=bs.indexOf(document.activeElement);if(idx<0)return;
+      const cols=getComputedStyle(cmd).gridTemplateColumns.split(' ').length;
+      const mv={ArrowDown:cols,ArrowUp:-cols,ArrowRight:1,ArrowLeft:-1}[e.key];if(!mv)return;e.preventDefault();
+      let j=idx+mv;while(bs[j]&&bs[j].disabled)j+=mv;if(bs[j])bs[j].focus()};
+    const f=bs.find(b=>!b.disabled);f&&f.focus({preventScroll:true});
+    if(!F)cmd.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'});
+  }
+  function hit(scale){
+    const base=F?rnd(F.atk[0],F.atk[1])+Math.floor(lvl()/3):Math.ceil(maxP/5);
+    const d=Math.max(1,Math.round(base*scale));php=Math.max(0,php-d);flash(bt,'hurt');stat();return d}
+  function menu(){
+    if(!alive())return;
+    msgEl.innerHTML='<p>What will you do?</p>';
+    const it=[{l:'Fight',f:fight},{l:`Rice ball (${state.onigiri||0})`,f:eat,d:!(state.onigiri>0)||php>=maxP}];
+    if(F)it.push({l:'Run',f:run});
+    list(it);
+  }
+  function fight(){
+    const Q=makeQ(o.pool,last,o.focus);last=Q.it.key;
+    msgEl.innerHTML='';const p=document.createElement('p');p.textContent=Q.q;msgEl.appendChild(p);
+    if(Q.big){const d=document.createElement('div');d.className='bq'+(Q.word?' word':'');d.textContent=Q.big;msgEl.appendChild(d)}
+    if(Q.listen){const b=document.createElement('button');b.type='button';b.className='bear';b.dataset.say=Q.listen;b.textContent='Hear it again';msgEl.appendChild(b);setTimeout(()=>speak(Q.listen),200)}
+    if(Q.opts){list(Q.opts.map(x=>({l:x.t,jp:x.jp,f:()=>resolve(Q,x.ok)})));return}
+    cmd.onkeydown=null;
+    cmd.innerHTML=`<form class="btf"><input class="typ" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Romaji answer" placeholder="romaji"><button type="submit">Say it</button><button type="button" class="idk">I don't know</button></form>`;
+    const fm=cmd.querySelector('form'),inp=fm.querySelector('input');inp.focus({preventScroll:true});
+    fm.onsubmit=e=>{e.preventDefault();if(!inp.value.trim())return;inp.disabled=true;resolve(Q,Q.input.some(a=>norm(a)===norm(inp.value)))};
+    fm.querySelector('.idk').onclick=()=>{inp.disabled=true;resolve(Q,false)};
+  }
+  async function resolve(Q,ok){
+    speak(Q.say);msgEl.innerHTML='';
+    if(ok){
+      streak++;bump(Q.it.key,1);state.xp+=10;
+      const crit=streak%3===0,d=crit?6+rnd(0,2):2+rnd(0,2);hp=Math.max(0,hp-d);flash(spr,'hit');stat();save();
+      await say([`Right: ${Q.reveal}.`,crit?`Three in a row! A ringing blow: ${nm} takes ${d} damage.`:`You strike! ${Nm} takes ${d} damage.`]);
+      if(hp<=0)return win();
+      await say([`${Nm} lunges, but you sidestep.`]);
+    }else{
+      streak=0;bump(Q.it.key,-1);save();
+      await say([`Not quite: ${Q.reveal}.`]);
+      const d=hit(1);
+      await say([`${Nm} strikes! You take ${d} damage.`],true);
+      if(php<=0)return lose();
+    }
+    menu();
+  }
+  async function eat(){
+    state.onigiri--;const h=Math.min(maxP-php,10);php+=h;stat();save();msgEl.innerHTML='';
+    await say([`You eat a rice ball. HP +${h}.`]);
+    const d=hit(.5);await say([`${Nm} strikes while you chew! You take ${d} damage.`],true);
+    if(php<=0)return lose();menu();
+  }
+  async function run(){
+    msgEl.innerHTML='';
+    if(Math.random()<F.run){await say(['You slip away into the grass.']);F.onRun();return}
+    await say([`${Nm} cuts you off!`]);const d=hit(.5);await say([`You take ${d} damage.`],true);
+    if(php<=0)return lose();menu();
+  }
+  async function win(){
+    spr.classList.add('gone');const xp=o.hp*5;state.xp+=xp;
+    const lines=[`${Nm} is defeated!`,`You gain ${xp} xp.`];
+    if(lvl()>lv0)lines.push(`You reached level ${lvl()}! Your max HP rises.`);
+    if(F)lines.push(...F.loot());
+    save();renderLanterns();renderTop();
+    await say(lines,!!F);
+    onWin&&onWin();
+  }
+  async function lose(){
+    if(!F){await say(['You run out of breath. Mochi tugs your sleeve, and you all step back to rest.']);list([{l:'Try again',f:()=>Battle(host,o,onWin)}]);return}
+    await say(['You collapse in the grass.',...F.lose()],true);F.afterLose();
+  }
+  stat();
+  say([o.intro||(o.boss?`${Nm} looms out of the silence!`:`${Nm} drifts into your path!`)]).then(menu);
 }
-function doBattle(s){const host=add('<div class="card"></div>').firstElementChild;Battle(host,s,()=>waitContinue())}
+function doBattle(s){const host=add('<div class="card"></div>').firstElementChild;
+  Battle(host,{...s,pal:s.pal||(/stone/i.test(s.name)?'stone':undefined)},()=>waitContinue())}
+
+/* ---------- the fields outside the gate: a small top-down map for review ---------- */
+const CW=16,CH=11,TS=16,WW=3,WH=3,HOME=4,ONI=5;
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const SPR_PX={
+ slime:['','','','','.......dd.......','.....ddggdd.....','....dggggggd....','...dggggglggd...','..dggggggllggd..','..dgwkggggwkgd..','.dggwkggggwkggd.','.dgggggggggggggd','.dgggggddgggggd.','..dggggggggggd..','...dddddddddd...',''],
+ wisp:['','......wwww......','....wwwwwwww....','...wwwwwwwwww...','..wwwwwwwwwwww..','..wwkkwwwwkkww..','..wwkkwwwwkkww..','..wwwwwwwwwwww..','..wwwwmmmmwwww..','..wwwmmmmmmwww..','..wwwwmmmmwwww..','..wwwwwwwwwwww..','..wwwwwwwwwwww..','..ww.wwwww.www..','...w..www...w...',''],
+ hero:['','.....hhhhhh.....','....hhhhhhhh....','....hssssssh....','....skssssks....','....ssssssss....','.....ssssss.....','...rrrrwwrrrr...','..srrrrwwrrrrs..','..srrrrrrrrrrsl.','....bbbbbbbb.lLl','....rrrrrrrr.lLl','....rrrrrrrr..l.','....rrr..rrr....','....dd....dd....',''],
+ saki:['','.....hhhhhh.....','....hhhhhhhh....','....hssssssh....','....skssssks....','....ssssssss....','.....ssssss.....','...aaaaaaaaaa...','..saaaaaaaaaas..','..saaaaaaaaaas..','....aaaaaaaa....','....aaaaaaaa....','....aaaaaaaa....','....aaa..aaa....','....dd....dd....','']
+};
+const SPR_PAL={
+ hero:{h:'#2a211b',s:'#f1c9a0',k:'#1d1a16',r:'#2c6a54',w:'#e2f1ea',b:'#c9361f',l:'#7a3a1a',L:'#ffcf8a',d:'#3a2e25'},
+ saki:{h:'#2a211b',s:'#f1c9a0',k:'#1d1a16',a:'#4f8fc0',d:'#3a2e25'},
+ moss:{d:'#1e4a2a',g:'#5fb35a',l:'#c4ecb0',w:'#ffffff',k:'#1d1a16'},
+ river:{d:'#163a5c',g:'#4f8fc0',l:'#bfe0f5',w:'#ffffff',k:'#1d1a16'},
+ ink:{d:'#1a1626',g:'#3a3550',l:'#8a83a8',w:'#ffffff',k:'#ff6b4a'},
+ wisp:{w:'#ece9e2',k:'#1d1a16',m:'#4a4239'},
+ damari:{w:'#b9b3c9',k:'#ff6b4a',m:'#1a1626'},
+ stone:{w:'#9a948a',k:'#1d1a16',m:'#4a4239'}
+};
+// focus: k = single characters, w = words, null = anything; atk = damage on a wrong answer
+const MON={
+ moss:{name:'Moss slime',spr:'slime',pal:'moss',hp:3,focus:'k',speed:950,atk:[2,3],intro:'A moss slime wobbles out of the grass!'},
+ river:{name:'River slime',spr:'slime',pal:'river',hp:4,focus:'w',speed:850,atk:[2,4],intro:'A river slime splashes up out of a puddle!'},
+ wisp:{name:'Fog wisp',spr:'wisp',pal:'wisp',hp:5,focus:null,speed:600,atk:[3,5],intro:'A fog wisp curls out of thin air!'},
+ ink:{name:'Ink slime',spr:'slime',pal:'ink',hp:7,focus:null,speed:750,atk:[4,6],boss:1,intro:'The ink slime rises, dripping and enormous!'}
+};
+const WALK=new Set(['.','p','F']);
+const sprCache={};
+function sprite(spr,pal){const key=spr+'/'+pal;if(sprCache[key])return sprCache[key];
+  const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');const P=SPR_PAL[pal];
+  SPR_PX[spr].forEach((row,y)=>{for(let i=0;i<16;i++){const ch=row[i];if(ch&&P[ch]){x.fillStyle=P[ch];x.fillRect(i,y,1,1)}}});
+  return sprCache[key]=c}
+function tile(c,k,x,y,now,h){
+  const r=(cx,cy,w,hh,col)=>{c.fillStyle=col;c.fillRect(x+cx,y+cy,w,hh)};
+  if(k==='W'){r(0,0,16,16,'#4f8fc0');const o=Math.floor(now/260+h)%10;r(o,4,5,1,'#9cc8e8');r((o+5)%12,11,4,1,'#9cc8e8');return}
+  if(k==='p'){r(0,0,16,16,'#e3d3a4');if(h%3===0){r(3,5,1,1,'#cdbb88');r(11,10,1,1,'#cdbb88')}return}
+  if(k==='f'||k==='C'||k==='c'){r(0,0,16,16,'#c9b48a');r(0,5,16,1,'#b39c70');r(0,11,16,1,'#b39c70');
+    if(k==='C'){r(2,5,12,9,'#4a321f');r(3,6,10,7,'#9a5a2a');r(3,8,10,1,'#4a321f');r(7,8,2,3,'#ffcf8a')}
+    if(k==='c'){r(2,3,12,4,'#4a321f');r(3,4,10,2,'#9a5a2a');r(2,8,12,6,'#4a321f');r(3,9,10,4,'#1d1a16')}
+    return}
+  if(k==='h'){r(0,0,16,16,'#9a2a18');r(0,4,16,1,'#6e1d10');r(0,9,16,1,'#6e1d10');r(0,14,16,2,'#6e1d10');return}
+  if(k==='H'){r(0,0,16,16,'#6b4a2e');r(5,0,1,16,'#4a321f');r(11,0,1,16,'#4a321f');return}
+  if(k==='D'){r(0,0,16,16,'#6b4a2e');r(2,1,12,15,'#3a2414');r(3,2,10,14,'#5a3a22');r(10,8,2,3,'#ffcf8a');return}
+  r(0,0,16,16,'#8fbf6a');
+  if(k==='.'&&h%4===0){r(4,9,1,2,'#6e9f52');r(6,8,1,3,'#6e9f52');r(11,4,1,2,'#6e9f52')}
+  if(k==='F'){r(5,7,1,2,'#6e9f52');r(11,12,1,2,'#6e9f52');r(4,5,3,2,'#fbfaf6');r(10,10,3,2,'#ffb0a0')}
+  if(k==='T'){r(6,12,4,4,'#6b4a2e');r(3,1,10,12,'#1d4a3a');r(1,3,14,8,'#1d4a3a');r(4,2,8,10,'#2c6a54');r(2,4,12,6,'#2c6a54');r(4,3,4,3,'#4f8f6f')}
+  if(k==='R'){r(2,5,12,9,'#6b6459');r(1,7,14,6,'#6b6459');r(3,5,10,7,'#9a948a');r(4,6,4,2,'#c4beb2')}
+  if(k==='L'){r(5,13,6,3,'#6b6459');r(7,9,2,4,'#9a948a');r(3,2,10,2,'#6b6459');r(4,4,8,5,'#bdb6a8');r(6,5,4,3,Math.sin(now/200+h)>0?'#ffcf8a':'#ffb35c')}
+  if(k==='G'){r(1,0,3,16,'#c9361f');r(12,0,3,16,'#c9361f');r(0,0,16,3,'#1d1a16');r(0,6,16,2,'#c9361f')}
+  if(k==='S'){r(1,6,14,6,'#8a5a32');r(2,7,12,4,'#b07a48');r(0,2,16,3,'#c9361f');r(2,5,1,2,'#6b4a2e');r(13,5,1,2,'#6b4a2e');r(3,11,4,4,'#3a2e25');r(10,11,4,4,'#3a2e25');r(5,8,2,2,'#fbfaf6');r(8,8,2,2,'#fbfaf6')}
+}
+// nine screens in a 3 by 3 grid; the gate screen is in the middle. The same seed gives the same field.
+function genField(seed){
+  const R=mulberry(seed),ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+  const scr=[],corner=[0,2,6,8][ri(0,3)];
+  const shedAt=[1,3,5,7].filter(i=>i!==corner)[ri(0,3)];
+  let shed=null;
+  for(let sy=0;sy<WH;sy++)for(let sx=0;sx<WW;sx++){
+    const i=sy*WW+sx,home=i===HOME;
+    const dr={l:sx>0,r:sx<WW-1,u:sy>0&&i-WW!==HOME,d:sy<WH-1&&!home};
+    const g=Array.from({length:CH},(_,y)=>Array.from({length:CW},(_,x)=>x===0||y===0||x===CW-1||y===CH-1?'T':'.'));
+    for(let y=4;y<=6;y++){if(dr.l)g[y][0]='.';if(dr.r)g[y][CW-1]='.'}
+    for(const x of [7,8]){if(dr.u)g[0][x]='.';if(dr.d)g[CH-1][x]='.'}
+    for(let x=0;x<CW;x++)if((dr.l&&x<=8)||(dr.r&&x>=7))g[5][x]='p';
+    for(let y=0;y<CH;y++)for(const x of [7,8])if((dr.u&&y<=5)||((dr.d||home)&&y>=5))g[y][x]='p';
+    const near=(x,y)=>{for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const rw=g[y+j];if(rw&&rw[x+k]==='p')return true}return false};
+    const prot=g.map((rw,y)=>rw.map((_,x)=>near(x,y)||(home&&x>=3&&x<=12&&y>=1&&y<=8)));
+    // the locked shed: roof on top, walls, a chest inside and a door that opens onto the path
+    if(i===shedAt){const x0=dr.l?ri(1,2):ri(9,10),y0=1;
+      for(let y=y0;y<y0+4;y++)for(let x=x0;x<x0+5;x++){g[y][x]=y===y0?'h':(x===x0||x===x0+4||y===y0+3)?'H':'f';prot[y][x]=true}
+      g[y0+1][x0+2]='C';g[y0+3][x0+2]='D';shed={scr:i,cx:x0+2,cy:y0+1,dx:x0+2,dy:y0+3}}
+    const put=(x,y,c)=>{if(x>0&&y>0&&x<CW-1&&y<CH-1&&!prot[y][x])g[y][x]=c};
+    if(!home&&R()<.5){const w=ri(3,5),h=ri(2,3),x0=ri(1,CW-1-w),y0=ri(1,CH-1-h);for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)put(x,y,'W')}
+    const nc=home?4:ri(4,7);
+    for(let n=0;n<nc;n++){const c=R()<.7?'T':'R',x0=ri(1,CW-3),y0=ri(1,CH-3),s=ri(1,3);for(let y=y0;y<y0+s;y++)for(let x=x0;x<x0+s;x++)if(R()<.8)put(x,y,c)}
+    for(let y=1;y<CH-1;y++)for(let x=1;x<CW-1;x++)if(g[y][x]==='.'&&R()<.05)g[y][x]='F';
+    // the gate screen: the village gate at the bottom, stone lanterns, Saki's cart
+    if(home){for(const x of [6,9]){g[CH-1][x]='G'}g[3][5]='L';g[3][10]='L';g[7][11]='S';g[7][12]='s'}
+    const seen=new Set(['7,5']),q=[[7,5]],pass=new Set([...WALK,'f','D']);
+    while(q.length){const [x,y]=q.pop();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(g[ny]&&pass.has(g[ny][nx])&&!seen.has(k)){seen.add(k);q.push([nx,ny])}}}
+    for(let y=0;y<CH;y++)for(let x=0;x<CW;x++)if(WALK.has(g[y][x])&&!seen.has(x+','+y))g[y][x]='T';
+    scr.push({sx,sy,g,home});
+  }
+  const mons=[];
+  scr.forEach((s,i)=>{if(s.home)return;const n=1+(R()<.55?1:0)+(i===corner?1:0),used=new Set();
+    for(let j=0;j<n;j++){let x,y,ok=false;for(let t=0;t<60&&!ok;t++){x=ri(3,12);y=ri(2,8);ok=s.g[y][x]!=='p'&&WALK.has(s.g[y][x])&&!used.has(x+','+y)}
+      if(!ok)continue;used.add(x+','+y);const r=R();
+      mons.push({id:i+'-'+j,type:i===corner&&j===0?'ink':r<.45?'moss':r<.8?'river':'wisp',scr:i,x,y})}});
+  return{scr,mons,shed};
+}
+const fadingCount=()=>state.kana.filter(k=>age('k:'+k)>=3&&state.seen&&state.seen['k:'+k]).length+state.words.filter(w=>age('w:'+w)>=3&&state.seen&&state.seen['w:'+w]).length;
+let crawl=null;
+function startCrawl(pool){
+  const C=state.crawl,F=genField(C.seed);
+  if(C.door)F.scr[F.shed.scr].g[F.shed.dy][F.shed.dx]='f';
+  if(C.chest)F.scr[F.shed.scr].g[F.shed.cy][F.shed.cx]='c';
+  const cv=$('cCv'),ctx=cv.getContext('2d');
+  const mons=F.mons.filter(m=>!C.cleared.includes(m.id)).map(m=>({...m,fx:m.x,fy:m.y,p:1,next:0}));
+  const P={scr:HOME,x:7,y:9,fx:7,fy:9,p:1,face:1,hp:maxHP(),inv:0,mode:'map',held:[],visited:new Set([HOME]),fightO:null};
+  let raf=0,last=performance.now(),dead=false;
+  const here=()=>F.scr[P.scr];
+  const msg=t=>{$('cMsg').textContent=t};
+  const lname=T=>T.name.toLowerCase();
+  const hud=()=>{
+    $('cHp').textContent=`HP ${P.hp}/${maxHP()}`;
+    const q=state.quest;
+    $('cInfo').textContent=[`${C.sparks} sparks`,`${state.onigiri||0} rice balls`,C.key&&!C.door?'bronze key':'',q?`${q.who}: ${Math.min(q.n,q.goal)} of ${q.goal}`:`${mons.length} ${mons.length===1?'monster':'monsters'} left`].filter(Boolean).join(' · ');
+    $('cMini').innerHTML=F.scr.map((s,i)=>`<i class="${i===P.scr?'here':mons.some(m=>m.scr===i)?(P.visited.has(i)?'v':''):'c'}"></i>`).join('');
+  };
+  const occupied=(s,x,y,self)=>mons.some(m=>m!==self&&m.scr===s&&m.x===x&&m.y===y);
+  function step(dx,dy){
+    if(dx)P.face=dx;
+    const nx=P.x+dx,ny=P.y+dy;
+    if(nx<0||ny<0||nx>=CW||ny>=CH){
+      if(here().home&&ny>=CH){msg('The village gate. Close the map to go back to Hoshimura.');return}
+      const ns=P.scr+dx+dy*WW;P.scr=ns;P.x=P.fx=nx<0?CW-1:nx>=CW?0:nx;P.y=P.fy=ny<0?CH-1:ny>=CH?0:ny;P.p=1;P.visited.add(ns);P.inv=performance.now()+600;
+      msg(F.scr[ns].home?'Back by the gate. Touch a stone lantern to rest.':ns===F.shed.scr&&!C.chest?'An old shed stands here, its door shut tight.':mons.some(m=>m.scr===ns)?'Something moves in the grass.':'This part of the field is quiet.');hud();return}
+    const c=here().g[ny][nx];
+    if(c==='L'){if(P.hp<maxHP()){P.hp=maxHP();hud();msg('The lantern warms you. HP restored.')}else msg('The lantern glows softly. You are already rested.');return}
+    if(c==='S'||c==='s'){shop();return}
+    if(c==='D'){
+      if(!C.key){msg('The shed door is locked. The ink slime in the far corner of the field carries the key.');return}
+      here().g[ny][nx]='f';C.door=true;save();hud();msg('The bronze key turns with a clunk. The door swings open.');return}
+    if(c==='C'){openChest(nx,ny);return}
+    if(c==='G'){msg('The village gate. Close the map to go back to Hoshimura.');return}
+    if(!WALK.has(c)&&c!=='f')return;
+    P.fx=P.x;P.fy=P.y;P.x=nx;P.y=ny;P.p=0;
+  }
+  function openChest(x,y){
+    here().g[y][x]='c';C.chest=true;
+    let t;
+    if((state.charms||0)<3){state.charms=(state.charms||0)+1;P.hp=maxHP();t=`Inside: a lantern charm. Your max HP rises by 3 (now ${maxHP()}).`;
+      if(state.charms===1)state.items.push({name:'Lantern charm',desc:'A tiny paper lantern on a cord, found in a shed outside the gate. It keeps you warm in a fight.'})}
+    else{state.onigiri=(state.onigiri||0)+3;C.sparks+=20;t='Inside: three rice balls and 20 sparks, wrapped in an old cloth.'}
+    save();hud();msg(t);
+  }
+  function panel(html){P.mode='panel';P.held=[];$('cMap').hidden=true;const fh=$('cFight');fh.hidden=false;fh.innerHTML=html;msg('')}
+  function shop(){
+    const draw=t=>{panel(`<div class="bt"><div class="bstage"><canvas class="bspr" width="16" height="16" aria-hidden="true"></canvas><div class="bname">Saki's rice cart</div></div>
+      <div class="bwin bmsg"><p>${esc(t)}</p><p>You have ${C.sparks} sparks and ${state.onigiri||0} rice balls.</p></div>
+      <div class="bcmd"><button type="button" id="sBuy" ${C.sparks<ONI?'disabled':''}>Buy one (${ONI} sparks)</button><button type="button" id="sLeave">Leave</button></div></div>`);
+      $('cFight').querySelector('.bspr').getContext('2d').drawImage(sprite('saki','saki'),0,0);
+      $('sBuy').onclick=()=>{C.sparks-=ONI;state.onigiri=(state.onigiri||0)+1;save();draw('Here you go! Still warm.')};
+      $('sLeave').onclick=()=>toMap('Saki waves you off. "Don\'t get eaten!"');
+      ($('sBuy').disabled?$('sLeave'):$('sBuy')).focus({preventScroll:true})};
+    draw('Rice balls! Each one heals 10 HP in a fight.');
+  }
+  function moveMon(m,now){
+    if(now<m.next)return;m.next=now+MON[m.type].speed*(.7+Math.random()*.6);
+    const dirs=[[1,0],[-1,0],[0,1],[0,-1]];let d=null;
+    const dist=Math.abs(m.x-P.x)+Math.abs(m.y-P.y);
+    if(dist<=4&&Math.random()<.5){const c=dirs.filter(([dx,dy])=>Math.abs(m.x+dx-P.x)+Math.abs(m.y+dy-P.y)<dist);d=c[Math.random()*c.length|0]||null}
+    if(!d&&Math.random()<.75)d=dirs[Math.random()*4|0];
+    if(!d)return;
+    const nx=m.x+d[0],ny=m.y+d[1],g=F.scr[m.scr].g;
+    if(nx<1||ny<1||nx>CW-2||ny>CH-2||!WALK.has(g[ny][nx])||occupied(m.scr,nx,ny,m))return;
+    m.fx=m.x;m.fy=m.y;m.x=nx;m.y=ny;m.p=0;
+  }
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  function draw(now){
+    const g=here().g;
+    for(let y=0;y<CH;y++)for(let x=0;x<CW;x++)tile(ctx,g[y][x],x*TS,y*TS,now,(x*7+y*13+P.scr*5)%11);
+    if(here().home)ctx.drawImage(sprite('saki','saki'),12*TS,7*TS+(Math.floor(now/600)%2));
+    mons.forEach(m=>{if(m.scr!==P.scr)return;const T=MON[m.type];
+      ctx.drawImage(sprite(T.spr,T.pal),Math.round(lerp(m.fx,m.x,m.p)*TS),Math.round(lerp(m.fy,m.y,m.p)*TS+Math.sin(now/180+m.x)))});
+    if(now<P.inv&&Math.floor(now/90)%2)return;
+    const px=Math.round(lerp(P.fx,P.x,P.p)*TS),py=Math.round(lerp(P.fy,P.y,P.p)*TS)-(P.p>.3&&P.p<.8?1:0),hs=sprite('hero','hero');
+    if(P.face<0){ctx.save();ctx.translate(px+TS,py);ctx.scale(-1,1);ctx.drawImage(hs,0,0);ctx.restore()}else ctx.drawImage(hs,px,py);
+  }
+  function frame(now){
+    if(dead)return;raf=requestAnimationFrame(frame);
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(P.mode==='map'){
+      if(P.p<1)P.p=Math.min(1,P.p+dt*7);
+      else if(P.held.length){const d=P.held[P.held.length-1].d;step(d[0],d[1])}
+      mons.forEach(m=>{if(m.scr!==P.scr)return;if(m.p<1)m.p=Math.min(1,m.p+dt*5);else moveMon(m,now)});
+      if(now>P.inv){const m=mons.find(m=>m.scr===P.scr&&m.x===P.x&&m.y===P.y);if(m)fight(m)}
+    }
+    draw(now);
+  }
+  function toMap(t){P.mode='map';P.fightO=null;$('cFight').hidden=true;$('cFight').innerHTML='';$('cMap').hidden=false;P.inv=performance.now()+1500;hud();msg(t||'')}
+  function fight(m){
+    const T=MON[m.type];
+    panel('<div id="cBat"></div>');P.mode='fight';
+    const o={name:T.name,hp:T.hp,pool,focus:T.focus,boss:T.boss,spr:T.spr,pal:T.pal,intro:T.intro,
+      field:{hp:()=>P.hp,setHp:v=>{P.hp=v;hud()},atk:T.atk,run:T.boss?.45:.75,
+        onRun:()=>{P.x=P.fx;P.y=P.fy;P.p=1;toMap(`You got away from the ${lname(T)}.`)},
+        loot:()=>{
+          mons.splice(mons.indexOf(m),1);C.cleared.push(m.id);C.sparks+=T.hp;
+          const out=[`It leaves ${T.hp} sparks behind.`];
+          if(T.boss&&!C.key){C.key=true;out.push('Something clinks in the grass: a bronze key!')}
+          else if(Math.random()<.2){state.onigiri=(state.onigiri||0)+1;out.push('You find a rice ball. Still wrapped!')}
+          const q=state.quest;
+          if(q&&q.n<q.goal){q.n++;out.push(q.n>=q.goal?`That's everything for ${q.who.replace(/'s request$/,'')}. Head back through the gate when you're ready.`:`${q.who}: ${q.n} of ${q.goal}.`)}
+          if(!mons.length){C.fields++;state.xp+=100;out.push('The whole field is quiet. +100 xp. A new field will be waiting next time you come out.')}
+          save();hud();return out},
+        lose:()=>{const lost=Math.floor(C.sparks/2);C.sparks-=lost;P.hp=maxHP();P.scr=HOME;P.x=P.fx=7;P.y=P.fy=9;P.p=1;save();
+          return[`You wake up by the gate with Saki fanning your face.${lost?` Half your sparks (${lost}) are gone.`:''}`]},
+        afterLose:()=>toMap('Rest at the stone lanterns, or buy a rice ball from Saki.')}};
+    P.fightO=o;
+    Battle($('cBat'),o,()=>toMap(''));
+  }
+  const press=(k,d)=>{if(P.held.some(h=>h.k===k))return;P.held.push({k,d});if(P.mode==='map'&&P.p>=1)step(d[0],d[1])};
+  const release=k=>{P.held=P.held.filter(h=>h.k!==k)};
+  $('cPad').querySelectorAll('[data-d]').forEach(b=>{const d=b.dataset.d.split(',').map(Number),k='pad'+b.dataset.d;
+    b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}press(k,d)};
+    b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>release(k)});
+  crawl={mode:()=>P.mode,press,release,clear:()=>{P.held=[]},stop:()=>{dead=true;cancelAnimationFrame(raf);if(P.fightO)P.fightO.cancelled=true}};
+  const fc=fadingCount();
+  hud();msg(fc?`${fc} lanterns in the village are fading. The slimes out here have been feeding on them.`:'You step out through the village gate.');raf=requestAnimationFrame(frame);
+}
+const KDIR={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+document.addEventListener('keydown',e=>{if(!crawl||$('ov').hidden||crawl.mode()!=='map'||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  const k=e.key.toLowerCase(),d=KDIR[k];if(!d)return;e.preventDefault();crawl.press(k,d)});
+document.addEventListener('keyup',e=>{if(crawl)crawl.release(e.key.toLowerCase())});
+window.addEventListener('blur',()=>{if(crawl)crawl.clear()});
 
 /* ---------- overlays ---------- */
 function openOv(html){$('sheet').innerHTML=html;$('ov').hidden=false;const b=$('sheet').querySelector('button');if(b)b.focus()}
-function closeOv(){$('ov').hidden=true;renderTop();renderLanterns()}
+function closeOv(){if(crawl){crawl.stop();crawl=null}$('ov').hidden=true;renderTop();renderLanterns();if(questCard)questCard()}
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]'))closeOv()});
 const head=t=>`<header><h2>${t}</h2><button type="button" class="btn" data-close>Close</button></header>`;
 
@@ -1144,10 +1536,19 @@ function openJournal(tab='h'){
 }
 function openPractice(){
   if(state.kana.length<5)return;
+  if(crawl){crawl.stop();crawl=null}
+  const C=state.crawl;
+  if(!C||genField(C.seed).mons.every(m=>C.cleared.includes(m.id)))state.crawl={seed:Math.random()*1e9|0,cleared:[],sparks:C?C.sparks:0,fields:C?C.fields:0,key:false,door:false,chest:false};
+  save();
   const chs=[...new Set(state.kana.map(k=>KMAP[k].ch))];
-  openOv(`${head('Shrine practice')}<p class="eyebrow" style="margin:0">A straw lantern target. Questions favour the sounds and words you know least. Mistakes cost nothing here.</p><div class="card" id="pHost"></div>`);
-  Battle($('pHost'),{name:'Straw lantern',hp:8,pool:chs,practice:true},()=>{const r=document.createElement('div');r.className='row';
-    r.innerHTML='<button type="button" class="btn primary" id="pAgain">Another round</button>';$('pHost').appendChild(r);$('pAgain').onclick=openPractice});
+  openOv(`${head('The fields outside the gate')}<div class="crawl">
+    <p class="eyebrow" style="margin:0">Walk with the arrow keys, WASD or the pad. Walk into a monster to fight it. Moss slimes ask about single characters, river slimes about words, fog wisps about anything, with the most weight on what you know least and what you haven't seen in a while. Rest at the stone lanterns by the gate.</p>
+    <div class="chud"><span class="hearts" id="cHp"></span><span class="eyebrow" id="cInfo"></span><span class="mini" id="cMini" aria-hidden="true"></span></div>
+    <div class="crawl" id="cMap"><canvas class="map" id="cCv" width="256" height="176" role="img" aria-label="Field map, seen from above"></canvas>
+      <div class="dpad" id="cPad"><button type="button" data-d="0,-1" aria-label="Up" style="grid-column:2">▲</button><button type="button" data-d="-1,0" aria-label="Left" style="grid-column:1;grid-row:2">◀</button><button type="button" data-d="0,1" aria-label="Down" style="grid-column:2;grid-row:2">▼</button><button type="button" data-d="1,0" aria-label="Right" style="grid-column:3;grid-row:2">▶</button></div></div>
+    <div id="cFight" hidden></div>
+    <p class="fb" id="cMsg" aria-live="polite" style="margin:0"></p></div>`);
+  startCrawl(chs);
 }
 let jumpPick=0;
 function jumpTo(n){
@@ -1168,7 +1569,16 @@ function openSettings(confirming=false){
       <div class="tabs">${[['auto','Auto'],['always','Always'],['off','Off']].map(([k,l])=>`<button type="button" class="btn" data-h="${k}" aria-pressed="${h===k}">${l}</button>`).join('')}</div></div>
     <div class="set"><strong>Spoken Japanese</strong><p>${jaVoice?'A Japanese voice was found on this device.':'No Japanese voice found on this device, so listening questions are skipped. Installing a Japanese voice in your system settings enables them.'}</p>
       <div class="tabs"><button type="button" class="btn" data-v="1" aria-pressed="${state.settings.voice}">On</button><button type="button" class="btn" data-v="0" aria-pressed="${!state.settings.voice}">Off</button></div></div>
-    <div class="set"><strong>Progress</strong><p>Saved in this browser only. Starting over erases all lanterns, words and items.</p>
+    <div class="set"><strong>Move or back up your save</strong>
+      <p>${storageOK?'Your progress lives in this browser only. To continue on another device, copy your save code here and load it there. A copy kept somewhere safe is also a backup.':'<b style="color:var(--red)">This browser is not keeping your save for this page</b>, which can happen when the game is embedded in another site. Copy a save code before you leave, and load it when you come back.'}</p>
+      <div class="tabs"><button type="button" class="btn" id="svCopy">Copy save code</button><button type="button" class="btn" id="svFile">Download save file</button></div>
+      <textarea id="svOut" class="svbox" readonly hidden aria-label="Your save code"></textarea>
+      <p>To load a save, paste its code or open a save file. This replaces your current progress.</p>
+      <textarea id="svIn" class="svbox" placeholder="Paste a save code here" aria-label="Save code to load"></textarea>
+      <div class="tabs"><button type="button" class="btn" id="svLoad">Load code</button><label class="btn" style="display:inline-flex;align-items:center">Open save file<input type="file" id="svPick" accept=".txt,text/plain" hidden></label></div>
+      <div class="tabs" id="svAsk" hidden></div>
+      <p class="fb" id="svMsg" aria-live="polite" style="text-align:left"></p></div>
+    <div class="set"><strong>Progress</strong><p>Starting over erases all lanterns, words and items.</p>
       <div class="tabs">${confirming?'<button type="button" class="btn primary" id="rYes">Yes, erase and start over</button><button type="button" class="btn" id="rNo">Keep my progress</button>':'<button type="button" class="btn" id="rAsk">Start over</button>'}</div></div>
     <div class="set"><strong>Jump to a chapter</strong><p>For testing or review. You start the chapter knowing everything taught before it. This replaces your current progress.</p>
       <div class="tabs">${Array.from({length:TOTAL},(_,i)=>`<button type="button" class="btn" data-j="${i+1}" aria-pressed="${jumpPick===i+1}">${i+1}</button>`).join('')}</div>
@@ -1177,6 +1587,7 @@ function openSettings(confirming=false){
   if(jumpPick){$('jYes').onclick=()=>{const n=jumpPick;jumpPick=0;jumpTo(n)};$('jNo').onclick=()=>{jumpPick=0;openSettings()}}
   $('sheet').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{state.settings.hints=b.dataset.h;save();openSettings()});
   $('sheet').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{state.settings.voice=b.dataset.v==='1';save();openSettings()});
+  wireSaveCodes();
   if(confirming){$('rYes').onclick=()=>{const st=state.settings;state=fresh();state.settings=st;save();closeOv();setSign('ほしむら','Hoshimura');log.innerHTML='';run()};$('rNo').onclick=()=>openSettings()}
   else $('rAsk').onclick=()=>openSettings(true);
 }
@@ -1185,6 +1596,32 @@ $('bPractice').onclick=openPractice;
 $('bSettings').onclick=()=>openSettings();
 
 /* ---------- boot ---------- */
+// inside the Claude artifact viewer, files go through its downloads permission; elsewhere a plain link is used
+let dlNS=null;try{window.claude?.use?.('downloads')?.then(d=>{dlNS=d},()=>{})}catch(e){}
+function wireSaveCodes(){
+  const say=(t,ok)=>{$('svMsg').className='fb '+(ok?'ok':'bad');$('svMsg').textContent=t};
+  $('svCopy').onclick=async()=>{const code=await exportCode();const out=$('svOut');out.value=code;out.hidden=false;
+    try{await navigator.clipboard.writeText(code);say('Copied. Paste it into a note, a message to yourself, anywhere safe.',true)}
+    catch(e){out.focus();out.select();say('This page is not allowed to copy for you. The code is selected in the box: copy it yourself.',true)}};
+  $('svFile').onclick=async()=>{const code=await exportCode(),name=`hoshimura-save-${new Date().toISOString().slice(0,10)}.txt`;
+    if(dlNS){try{await dlNS.save({filename:name,data:code});say('Save file offered. Keep it somewhere safe.',true)}catch(e){say('The download was declined or blocked. Use Copy save code instead.',false)}return}
+    try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'}));a.download=name;
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      say('If no file appeared, this page is not allowed to download. Use Copy save code instead.',true)}
+    catch(e){say('Downloads are blocked here. Use Copy save code instead.',false)}};
+  const offer=async text=>{
+    let s;try{s=await importCode(text)}catch(e){say(e.message||'That save code could not be read.',false);$('svAsk').hidden=true;return}
+    say(`Found a save at ${saveSummary(s)}. Your current progress is at ${saveSummary(state)}.`,true);
+    const ask=$('svAsk');ask.hidden=false;
+    ask.innerHTML='<button type="button" class="btn primary" id="svYes">Load it and replace my progress</button><button type="button" class="btn" id="svNo">Cancel</button>';
+    $('svNo').onclick=()=>{ask.hidden=true;say('',true)};
+    $('svYes').onclick=()=>{const st=state.settings;state=s;state.settings=Object.assign({},s.settings||{},st);save();closeOv();
+      cont.hidden=true;$('kbd').hidden=true;log.innerHTML='';setSign('ほしむら','Hoshimura');renderLanterns();renderTop();if(state.ptr>0)resume();run()};
+    $('svYes').focus()};
+  $('svLoad').onclick=()=>{const t=$('svIn').value.trim();if(!t){say('Paste a save code into the box first.',false);return}offer(t)};
+  $('svPick').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+    if(f.size>2e6){say('That file is too big to be a save.',false);return}offer(await f.text())};
+}
 function resume(){
   let ci=-1,si=-1;for(let i=state.ptr;i>=0;i--){const t=SCRIPT[i]&&SCRIPT[i].t;if(si<0&&t==='scene')si=i;if(t==='chapter'){ci=i;break}}
   if(ci>=0&&ci<state.ptr){const c=SCRIPT[ci];add(`<div class="n">Chapter ${c.ch} of ${TOTAL}</div><h2>${esc(c.title)}</h2>`,'chap')}
@@ -1194,6 +1631,7 @@ function resume(){
 function start(data){
   const saved=(data&&data.state)||load();
   if(saved)state=Object.assign(fresh(),saved);
+  save();
   renderLanterns();renderTop();
   if(state.ptr>0)resume();
   run();
